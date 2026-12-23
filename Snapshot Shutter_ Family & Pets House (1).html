@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Snapshot Shutter: Family &amp; Pets House</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'ui-rounded', 'system-ui', 'sans-serif'],
+            body: ['Nunito', 'ui-rounded', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FBF7EE',
+            paper: '#FFFDF8',
+            ink: '#432818',
+            slateframe: '#1E293B',
+            coral: '#EF4444',
+            ambertoy: '#F59E0B',
+            emeraldtoy: '#10B981',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background-color: #FBF7EE;
+      background-image: radial-gradient(rgba(120, 53, 15, 0.11) 1.35px, transparent 1.35px);
+      background-size: 20px 20px;
+      color: #432818;
+      font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
+      touch-action: manipulation;
+    }
+    .font-display { font-family: 'Fredoka', ui-rounded, system-ui, sans-serif; }
+    .polaroid-shadow {
+      box-shadow: 0 18px 40px -14px rgba(67, 40, 24, 0.24), 0 6px 14px rgba(67, 40, 24, 0.08), 0 0 0 1px rgba(180, 83, 9, 0.14);
+    }
+    .question-banner-card {
+      background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 3px solid #78350F;
+      box-shadow: 0 6px 0 rgba(120, 53, 15, 0.18), 0 12px 24px -10px rgba(120, 53, 15, 0.22);
+    }
+    .question-banner-text {
+      font-size: clamp(1.35rem, 2.75vw, 2.45rem);
+      line-height: 1.15;
+    }
+    .toy-btn {
+      transition: transform 0.1s cubic-bezier(.34,1.56,.64,1), box-shadow 0.12s ease, background-color 0.15s ease;
+      min-height: 46px;
+    }
+    .toy-btn:active:not(:disabled) { transform: translateY(2px) scale(0.97); }
+    .toy-btn-sm { transition: transform 0.1s ease, background-color 0.15s ease; }
+    .toy-btn-sm:active:not(:disabled) { transform: scale(0.96); }
+
+    /* Mechanical Shutter Blades */
+    .shutter-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+    .shutter-blade {
+      position: absolute; left: 0; right: 0; height: 52%;
+      background: linear-gradient(135deg, #1C1917 0%, #292524 55%, #44403C 100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: inset 0 0 28px rgba(0,0,0,0.55);
+    }
+    .shutter-blade.top { top: 0; border-bottom: 3px solid #78716C; transform: translateY(-104%); }
+    .shutter-blade.bottom { bottom: 0; border-top: 3px solid #78716C; transform: translateY(104%); }
+    .shutter-closed .shutter-blade.top { transform: translateY(0%); }
+    .shutter-closed .shutter-blade.bottom { transform: translateY(0%); }
+
+    /* Frosted Mystery Polaroid during BUILD */
+    .frost-overlay {
+      position: absolute; inset: 0; z-index: 22;
+      backdrop-filter: blur(22px) saturate(0.55);
+      -webkit-backdrop-filter: blur(22px) saturate(0.55);
+      background: rgba(251, 247, 238, 0.78);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .frost-active .frost-overlay { opacity: 1; pointer-events: auto; }
+
+    @keyframes flashBurst { 0% { opacity: 0.96; } 100% { opacity: 0; } }
+    .flash-burst { animation: flashBurst 0.36s ease-out forwards; }
+
+    @keyframes developFilm {
+      0% { filter: blur(18px) brightness(1.45) contrast(0.65) saturate(0.15); opacity: 0.35; }
+      60% { filter: blur(3px) brightness(1.08) contrast(0.95) saturate(0.85); opacity: 0.95; }
+      100% { filter: blur(0px) brightness(1) contrast(1) saturate(1); opacity: 1; }
+    }
+    .developing { animation: developFilm 0.85s ease-out forwards; }
+
+    @keyframes qPop {
+      0% { transform: scale(0.94) translateY(-6px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .q-pop { animation: qPop 0.28s cubic-bezier(.34,1.56,.64,1) both; }
+
+    @keyframes charBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .char-bob { animation: charBob 2.2s ease-in-out infinite; }
+    .char-bob-delay { animation: charBob 2.2s ease-in-out 0.35s infinite; }
+
+    @keyframes tallyPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.22); opacity: 0.65; } }
+    .tally-pulse { animation: tallyPulse 1s ease-in-out infinite; }
+
+    @keyframes tilePop { 0% { transform: scale(0.8) translateY(6px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+    .tile-pop { animation: tilePop 0.22s cubic-bezier(.34,1.56,.64,1) both; }
+
+    @keyframes gentleWobble {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .wobble-alert { animation: gentleWobble 0.36s ease-in-out; }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed; top: -12px; width: 10px; height: 14px; border-radius: 3px;
+      z-index: 9999; pointer-events: none; animation: confettiFall linear forwards;
+    }
+
+    .word-tile {
+      user-select: none; -webkit-user-select: none;
+      box-shadow: 0 3px 0 rgba(67, 40, 24, 0.18);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .word-tile:active:not(:disabled) { transform: translateY(2px) scale(0.96); box-shadow: 0 1px 0 rgba(67, 40, 24, 0.18); }
+
+    /* Chunky Period Tile (min 56x52px touch target, bold ~2.2rem dot + subtle baseline cue) */
+    .period-tile {
+      min-width: 58px;
+      min-height: 54px;
+      padding: 0 12px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      line-height: 1;
+    }
+    .period-dot-glyph {
+      font-size: 2.35rem;
+      line-height: 0.65;
+      transform: translateY(-3px);
+      font-weight: 900;
+    }
+    .period-baseline {
+      width: 28px;
+      border-bottom: 2.5px dashed rgba(180, 83, 9, 0.7);
+      margin-top: 2px;
+    }
+
+    .nice-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .nice-scroll::-webkit-scrollbar-thumb { background: rgba(120, 53, 15, 0.24); border-radius: 999px; }
+    .nice-scroll::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col">
+
+  <!-- Main Root -->
+  <div id="app" class="h-screen w-screen overflow-hidden flex flex-col relative"></div>
+
+  <!-- Confetti Layer -->
+  <div id="confetti-layer" class="pointer-events-none fixed inset-0 z-[9999] overflow-hidden"></div>
+
+  <!-- QR Code Join Modal -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-[100] bg-stone-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm polaroid-shadow border-2 border-amber-200 text-center relative">
+      <button id="qr-close-btn" class="toy-btn-sm absolute top-3 right-3 w-10 h-10 rounded-full bg-amber-50 hover:bg-amber-100 flex items-center justify-center text-ink font-bold text-xl" aria-label="Close">×</button>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-coral font-display font-semibold text-sm mb-2">
+        📷 Join Student iPad
+      </div>
+      <div class="text-xs font-bold text-amber-800/70 uppercase tracking-wider">Room Code</div>
+      <h2 id="qr-room-code" class="font-display text-5xl font-bold tracking-[0.2em] text-ink mb-3">ABCD</h2>
+      <div id="qr-container" class="mx-auto w-56 h-56 bg-white rounded-2xl border-2 border-dashed border-amber-200 flex items-center justify-center p-3 mb-3 overflow-hidden"></div>
+      <p id="qr-hint" class="text-[11px] font-bold text-amber-800/70 mb-2 hidden">Tip: Host on HTTPS (e.g. GitHub Pages) so iPads can open this link.</p>
+      <p id="qr-link-preview" class="text-[11px] text-stone-600 font-bold mb-3 break-all px-2 bg-amber-50/70 py-1.5 rounded-xl border border-amber-100"></p>
+      <button id="qr-copy-btn" class="toy-btn w-full rounded-2xl bg-emeraldtoy hover:bg-emerald-600 text-white font-display font-bold text-base shadow-md">
+        Copy Join Link
+      </button>
+      <div id="qr-copy-toast" class="text-xs font-bold text-emerald-700 mt-2 h-4"></div>
+    </div>
+  </div>
+
+  <!-- 3-Tab Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-[100] bg-stone-900/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col polaroid-shadow border-2 border-amber-200 overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b border-amber-100 flex items-center justify-between shrink-0 bg-amber-50">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">⚙️</span>
+          <h2 class="font-display text-xl font-bold text-ink">Smartboard Settings</h2>
+        </div>
+        <button id="settings-close-btn" class="toy-btn-sm w-10 h-10 rounded-full bg-white hover:bg-amber-100 border border-amber-200 flex items-center justify-center text-ink font-bold text-xl">×</button>
+      </div>
+      <!-- 3 Clean Tabs -->
+      <div class="px-4 pt-3 pb-0 bg-cream border-b border-amber-200 flex gap-2 shrink-0">
+        <button data-tab="game" class="settings-tab-btn px-4 py-2.5 rounded-t-xl font-display font-bold text-sm border-b-2 transition">🎮 Game</button>
+        <button data-tab="voice" class="settings-tab-btn px-4 py-2.5 rounded-t-xl font-display font-bold text-sm border-b-2 transition">🔊 Voice (TTS)</button>
+        <button data-tab="sync" class="settings-tab-btn px-4 py-2.5 rounded-t-xl font-display font-bold text-sm border-b-2 transition">🔗 Sync &amp; Room</button>
+      </div>
+      <!-- Tab Body -->
+      <div id="settings-body" class="flex-1 overflow-y-auto nice-scroll p-5 space-y-4 text-sm"></div>
+      <!-- Modal Footer -->
+      <div class="px-5 py-3 border-t border-amber-100 bg-cream flex items-center justify-between shrink-0">
+        <span class="text-[11px] font-bold text-amber-800/70">Changes save automatically</span>
+        <button id="settings-done-btn" class="toy-btn px-6 rounded-2xl bg-ink hover:bg-amber-950 text-white font-display font-bold text-sm">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast -->
+  <div id="toast-box" class="pointer-events-none fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] opacity-0 transition-opacity duration-200">
+    <div id="toast-text" class="bg-ink text-amber-50 font-display font-semibold text-sm px-4 py-2.5 rounded-full shadow-xl border border-amber-400/40"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+     * 1. VOCABULARY & STORYBOOK INLINE SVG ART (Zero External Images)
+     * ========================================================================= */
+    const FAMILY_LIST = ['father', 'mother', 'brother', 'sister', 'grandfather', 'grandmother'];
+    const PETS_LIST = ['bird', 'fish', 'turtle', 'rabbit', 'dog', 'cat'];
+    const ROOMS_LIST = ['bedroom', 'bathroom', 'kitchen', 'dining room', 'living room'];
+
+    const SVGS = {
+      father: `<svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-md">
+        <ellipse cx="60" cy="134" rx="34" ry="6" fill="rgba(15,23,42,0.18)"/>
+        <path d="M24 134 C24 96, 40 88, 60 88 C80 88, 96 96, 96 134 Z" fill="#1E3A8A"/>
+        <path d="M46 88 L60 110 L74 88 Z" fill="#FFFFFF"/>
+        <path d="M44 88 L56 104 L48 108 L38 92 Z" fill="#2563EB"/>
+        <path d="M76 88 L64 104 L72 108 L82 92 Z" fill="#2563EB"/>
+        <rect x="50" y="75" width="20" height="16" rx="6" fill="#F6C8A0"/>
+        <circle cx="29" cy="54" r="9" fill="#F6C8A0"/>
+        <circle cx="91" cy="54" r="9" fill="#F6C8A0"/>
+        <ellipse cx="60" cy="52" rx="31" ry="33" fill="#FAD4B4"/>
+        <path d="M28 50 C26 22, 42 12, 62 12 C82 12, 95 24, 92 50 C89 36, 78 28, 60 28 C44 28, 33 34, 28 50 Z" fill="#3B2F2F"/>
+        <path d="M41 44 Q48 40 54 44" stroke="#3B2F2F" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M66 44 Q72 40 79 44" stroke="#3B2F2F" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="48" cy="52" r="4.2" fill="#1E293B"/>
+        <circle cx="72" cy="52" r="4.2" fill="#1E293B"/>
+        <circle cx="49.5" cy="50.5" r="1.4" fill="#FFFFFF"/>
+        <circle cx="73.5" cy="50.5" r="1.4" fill="#FFFFFF"/>
+        <ellipse cx="38" cy="60" rx="5.5" ry="3" fill="#FCA5A5" opacity="0.6"/>
+        <ellipse cx="82" cy="60" rx="5.5" ry="3" fill="#FCA5A5" opacity="0.6"/>
+        <path d="M45 67 Q53 60 60 65 Q67 60 75 67 Q67 71 60 68 Q53 71 45 67 Z" fill="#3B2F2F"/>
+        <path d="M51 71 Q60 78 69 71" stroke="#991B1B" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      </svg>`,
+
+      mother: `<svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-md">
+        <ellipse cx="60" cy="134" rx="34" ry="6" fill="rgba(15,23,42,0.18)"/>
+        <path d="M22 48 C18 20, 38 10, 60 10 C82 10, 102 20, 98 48 C102 74, 98 92, 86 98 C80 90, 82 70, 82 54 L38 54 C38 70, 40 90, 34 98 C22 92, 18 74, 22 48 Z" fill="#6B3F2A"/>
+        <path d="M24 134 C24 96, 40 88, 60 88 C80 88, 96 96, 96 134 Z" fill="#EF4444"/>
+        <path d="M46 88 L60 134 L74 88 Z" fill="#FEF3C7"/>
+        <rect x="51" y="75" width="18" height="17" rx="6" fill="#FAD4B4"/>
+        <circle cx="29" cy="60" r="4" fill="#FBBF24" stroke="#D97706" stroke-width="1"/>
+        <circle cx="91" cy="60" r="4" fill="#FBBF24" stroke="#D97706" stroke-width="1"/>
+        <ellipse cx="60" cy="52" rx="29" ry="31" fill="#FCE0C8"/>
+        <path d="M30 46 C34 24, 54 16, 70 22 C84 26, 91 36, 90 48 C82 32, 66 28, 52 34 C40 38, 34 42, 30 46 Z" fill="#7C4A32"/>
+        <path d="M42 46 Q48 41 53 45" stroke="#4A2C1D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M67 45 Q72 41 78 46" stroke="#4A2C1D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="48" cy="53" r="4.2" fill="#1E293B"/>
+        <circle cx="72" cy="53" r="4.2" fill="#1E293B"/>
+        <circle cx="49.5" cy="51.5" r="1.4" fill="#FFFFFF"/>
+        <circle cx="73.5" cy="51.5" r="1.4" fill="#FFFFFF"/>
+        <ellipse cx="39" cy="61" rx="5.5" ry="3.2" fill="#FDA4AF" opacity="0.7"/>
+        <ellipse cx="81" cy="61" rx="5.5" ry="3.2" fill="#FDA4AF" opacity="0.7"/>
+        <path d="M49 67 Q60 77 71 67" stroke="#E11D48" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      </svg>`,
+
+      brother: `<svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-md">
+        <ellipse cx="60" cy="134" rx="30" ry="5.5" fill="rgba(15,23,42,0.18)"/>
+        <path d="M26 134 C28 100, 42 92, 60 92 C78 92, 92 100, 94 134 Z" fill="#2563EB"/>
+        <path d="M46 92 Q60 104 74 92" stroke="#93C5FD" stroke-width="4" fill="none"/>
+        <rect x="52" y="80" width="16" height="14" rx="5" fill="#F6C8A0"/>
+        <circle cx="30" cy="58" r="8" fill="#F6C8A0"/>
+        <circle cx="90" cy="58" r="8" fill="#F6C8A0"/>
+        <ellipse cx="60" cy="58" rx="28" ry="27" fill="#FAD4B4"/>
+        <path d="M32 50 L28 36 L40 40 L44 26 L55 36 L66 24 L73 38 L86 32 L82 46 L92 48 Z" fill="#5C3A21"/>
+        <path d="M30 44 C30 20, 90 20, 90 44 Z" fill="#3B82F6"/>
+        <path d="M28 43 Q60 34 96 46 Q70 48 28 43 Z" fill="#1D4ED8"/>
+        <circle cx="60" cy="22" r="4" fill="#FBBF24"/>
+        <circle cx="48" cy="58" r="4.2" fill="#1E293B"/>
+        <circle cx="72" cy="58" r="4.2" fill="#1E293B"/>
+        <circle cx="49.5" cy="56.5" r="1.4" fill="#FFFFFF"/>
+        <circle cx="73.5" cy="56.5" r="1.4" fill="#FFFFFF"/>
+        <ellipse cx="39" cy="65" rx="4.5" ry="2.6" fill="#FCA5A5" opacity="0.6"/>
+        <ellipse cx="81" cy="65" rx="4.5" ry="2.6" fill="#FCA5A5" opacity="0.6"/>
+        <path d="M47 70 Q60 82 73 70 Z" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2" stroke-linejoin="round"/>
+      </svg>`,
+
+      sister: `<svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-md">
+        <ellipse cx="60" cy="134" rx="30" ry="5.5" fill="rgba(15,23,42,0.18)"/>
+        <circle cx="22" cy="55" r="15" fill="#7C3F23"/>
+        <circle cx="98" cy="55" r="15" fill="#7C3F23"/>
+        <circle cx="31" cy="49" r="6" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+        <circle cx="89" cy="49" r="6" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+        <path d="M26 134 C28 102, 42 92, 60 92 C78 92, 92 102, 94 134 Z" fill="#A78BFA"/>
+        <path d="M48 92 Q60 104 72 92" stroke="#DDD6FE" stroke-width="4" fill="none"/>
+        <polygon points="60,110 62.5,116 69,116 64,120 66,126 60,122.5 54,126 56,120 51,116 57.5,116" fill="#FDE047"/>
+        <rect x="52" y="80" width="16" height="14" rx="5" fill="#FCE0C8"/>
+        <ellipse cx="60" cy="58" rx="28" ry="27" fill="#FCE0C8"/>
+        <path d="M32 51 C32 27, 88 27, 88 51 C80 39, 70 39, 60 45 C50 39, 40 39, 32 51 Z" fill="#7C3F23"/>
+        <circle cx="48" cy="58" r="4.4" fill="#1E293B"/>
+        <circle cx="72" cy="58" r="4.4" fill="#1E293B"/>
+        <circle cx="49.5" cy="56.5" r="1.5" fill="#FFFFFF"/>
+        <circle cx="73.5" cy="56.5" r="1.5" fill="#FFFFFF"/>
+        <ellipse cx="39" cy="65" rx="5.2" ry="3" fill="#FDA4AF" opacity="0.75"/>
+        <ellipse cx="81" cy="65" rx="5.2" ry="3" fill="#FDA4AF" opacity="0.75"/>
+        <path d="M50 70 Q60 79 70 70" stroke="#E11D48" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>`,
+
+      grandfather: `<svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-md">
+        <ellipse cx="60" cy="134" rx="34" ry="6" fill="rgba(15,23,42,0.18)"/>
+        <path d="M22 134 C22 96, 40 88, 60 88 C80 88, 98 96, 98 134 Z" fill="#78716C"/>
+        <path d="M46 88 L60 116 L74 88 Z" fill="#FEF9C3"/>
+        <polygon points="50,94 60,99 50,104" fill="#DC2626"/>
+        <polygon points="70,94 60,99 70,104" fill="#DC2626"/>
+        <circle cx="60" cy="99" r="3.5" fill="#991B1B"/>
+        <rect x="50" y="75" width="20" height="16" rx="6" fill="#F6C8A0"/>
+        <circle cx="29" cy="54" r="9" fill="#F6C8A0"/>
+        <circle cx="91" cy="54" r="9" fill="#F6C8A0"/>
+        <ellipse cx="60" cy="52" rx="31" ry="32" fill="#FAD4B4"/>
+        <path d="M28 50 C26 24, 42 15, 60 15 C78 15, 94 24, 92 50 C89 34, 78 28, 60 28 C42 28, 31 34, 28 50 Z" fill="#CBD5E1"/>
+        <path d="M32 62 C32 82, 46 88, 60 88 C74 88, 88 82, 88 62 C80 68, 70 72, 60 72 C50 72, 40 68, 32 62 Z" fill="#E2E8F0"/>
+        <circle cx="47" cy="52" r="10.5" fill="rgba(255,255,255,0.45)" stroke="#475569" stroke-width="2.8"/>
+        <circle cx="73" cy="52" r="10.5" fill="rgba(255,255,255,0.45)" stroke="#475569" stroke-width="2.8"/>
+        <path d="M57.5 52 L62.5 52" stroke="#475569" stroke-width="2.8"/>
+        <circle cx="47" cy="52" r="3.6" fill="#1E293B"/>
+        <circle cx="73" cy="52" r="3.6" fill="#1E293B"/>
+        <path d="M44 65 Q52 59 60 64 Q68 59 76 65 Q68 69 60 66 Q52 69 44 65 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+        <path d="M52 72 Q60 78 68 72" stroke="#B91C1C" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      </svg>`,
+
+      grandmother: `<svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-md">
+        <ellipse cx="60" cy="134" rx="34" ry="6" fill="rgba(15,23,42,0.18)"/>
+        <circle cx="60" cy="18" r="15" fill="#CBD5E1"/>
+        <circle cx="60" cy="18" r="11" fill="#E2E8F0"/>
+        <path d="M22 134 C22 96, 40 88, 60 88 C80 88, 98 96, 98 134 Z" fill="#059669"/>
+        <path d="M36 90 Q60 120 84 90 L76 126 Q60 134 44 126 Z" fill="#34D399"/>
+        <circle cx="47" cy="95" r="3.2" fill="#FFFFFF"/><circle cx="53.5" cy="98" r="3.2" fill="#FFFFFF"/>
+        <circle cx="60" cy="99" r="3.2" fill="#FFFFFF"/><circle cx="66.5" cy="98" r="3.2" fill="#FFFFFF"/><circle cx="73" cy="95" r="3.2" fill="#FFFFFF"/>
+        <rect x="51" y="75" width="18" height="16" rx="6" fill="#FCE0C8"/>
+        <circle cx="30" cy="55" r="8" fill="#FCE0C8"/><circle cx="90" cy="55" r="8" fill="#FCE0C8"/>
+        <ellipse cx="60" cy="53" rx="29" ry="30" fill="#FCE0C8"/>
+        <path d="M28 50 C28 24, 92 24, 92 50 C84 36, 70 32, 60 36 C50 32, 36 36, 28 50 Z" fill="#E2E8F0"/>
+        <circle cx="47" cy="53" r="10" fill="rgba(255,255,255,0.45)" stroke="#B45309" stroke-width="2.5"/>
+        <circle cx="73" cy="53" r="10" fill="rgba(255,255,255,0.45)" stroke="#B45309" stroke-width="2.5"/>
+        <path d="M57 53 L63 53" stroke="#B45309" stroke-width="2.5"/>
+        <circle cx="47" cy="53" r="3.6" fill="#1E293B"/><circle cx="73" cy="53" r="3.6" fill="#1E293B"/>
+        <ellipse cx="37" cy="64" rx="5" ry="3" fill="#FDA4AF" opacity="0.7"/><ellipse cx="83" cy="64" rx="5" ry="3" fill="#FDA4AF" opacity="0.7"/>
+        <path d="M50 68 Q60 76 70 68" stroke="#E11D48" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      </svg>`,
+
+      bird: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+        <ellipse cx="60" cy="110" rx="24" ry="5" fill="rgba(15,23,42,0.18)"/>
+        <path d="M52 94 L50 108 M50 108 L44 109 M50 108 L55 110" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+        <path d="M68 94 L70 108 M70 108 L64 110 M70 108 L76 109" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+        <path d="M26 70 L6 58 L12 80 L28 82 Z" fill="#0284C7"/>
+        <ellipse cx="60" cy="66" rx="34" ry="29" fill="#38BDF8"/>
+        <ellipse cx="66" cy="74" rx="22" ry="18" fill="#E0F2FE"/>
+        <path d="M36 62 C36 48, 66 48, 62 70 C54 82, 34 78, 36 62 Z" fill="#FACC15" stroke="#EAB308" stroke-width="2"/>
+        <path d="M64 38 C62 24, 72 22, 74 36" stroke="#0284C7" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <polygon points="91,50 112,56 91,64" fill="#F59E0B"/>
+        <circle cx="80" cy="49" r="5.5" fill="#1E293B"/><circle cx="82" cy="47.5" r="2" fill="#FFFFFF"/>
+        <circle cx="77" cy="60" r="4.5" fill="#FDA4AF" opacity="0.8"/>
+      </svg>`,
+
+      fish: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+        <ellipse cx="60" cy="110" rx="30" ry="5" fill="rgba(15,23,42,0.18)"/>
+        <circle cx="48" cy="22" r="5" fill="#BAE6FD" stroke="#38BDF8" stroke-width="2"/>
+        <circle cx="62" cy="14" r="3.5" fill="#BAE6FD" stroke="#38BDF8" stroke-width="1.5"/>
+        <circle cx="60" cy="68" r="42" fill="#E0F2FE" stroke="#38BDF8" stroke-width="4"/>
+        <path d="M22 58 Q40 50 60 58 Q80 66 98 58 A40 40 0 0 1 22 58 Z" fill="#7DD3FC" opacity="0.7"/>
+        <path d="M40 70 L24 56 L26 84 Z" fill="#EA580C"/>
+        <ellipse cx="58" cy="70" rx="22" ry="16" fill="#FB923C"/>
+        <path d="M52 54 Q60 44 68 55 Z" fill="#F97316"/>
+        <ellipse cx="64" cy="72" rx="10" ry="7" fill="#FDBA74"/>
+        <circle cx="70" cy="66" r="3.8" fill="#1E293B"/><circle cx="71" cy="65" r="1.4" fill="#FFFFFF"/>
+        <path d="M36 33 Q60 40 84 33" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </svg>`,
+
+      turtle: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+        <ellipse cx="58" cy="100" rx="36" ry="6" fill="rgba(15,23,42,0.18)"/>
+        <ellipse cx="38" cy="86" rx="10" ry="8" fill="#4ADE80"/>
+        <ellipse cx="80" cy="86" rx="10" ry="8" fill="#4ADE80"/>
+        <polygon points="22,74 10,78 24,82" fill="#22C55E"/>
+        <circle cx="96" cy="68" r="15" fill="#4ADE80"/>
+        <circle cx="101" cy="64" r="3.6" fill="#1E293B"/><circle cx="102" cy="63" r="1.3" fill="#FFFFFF"/>
+        <path d="M100 73 Q105 76 108 72" stroke="#166534" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M20 76 C20 36, 90 36, 90 76 Z" fill="#16A34A"/>
+        <polygon points="55,46 68,54 68,68 55,74 42,68 42,54" fill="#15803D" stroke="#BBF7D0" stroke-width="2.5"/>
+        <rect x="18" y="72" width="74" height="10" rx="5" fill="#FDE047"/>
+      </svg>`,
+
+      rabbit: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+        <ellipse cx="60" cy="110" rx="28" ry="5" fill="rgba(15,23,42,0.18)"/>
+        <ellipse cx="45" cy="30" rx="10" ry="26" transform="rotate(-10 45 30)" fill="#FEF3C7" stroke="#D6D3D1" stroke-width="2"/>
+        <ellipse cx="45" cy="31" rx="5" ry="18" transform="rotate(-10 45 31)" fill="#FDA4AF"/>
+        <ellipse cx="75" cy="30" rx="10" ry="26" transform="rotate(10 75 30)" fill="#FEF3C7" stroke="#D6D3D1" stroke-width="2"/>
+        <ellipse cx="75" cy="31" rx="5" ry="18" transform="rotate(10 75 31)" fill="#FDA4AF"/>
+        <circle cx="90" cy="86" r="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+        <ellipse cx="60" cy="84" rx="28" ry="24" fill="#FEF3C7" stroke="#D6D3D1" stroke-width="2"/>
+        <ellipse cx="45" cy="104" rx="9" ry="6" fill="#FFFFFF" stroke="#D6D3D1" stroke-width="2"/>
+        <ellipse cx="75" cy="104" rx="9" ry="6" fill="#FFFFFF" stroke="#D6D3D1" stroke-width="2"/>
+        <circle cx="60" cy="58" r="24" fill="#FEF3C7" stroke="#D6D3D1" stroke-width="2"/>
+        <circle cx="51" cy="55" r="4" fill="#1E293B"/><circle cx="69" cy="55" r="4" fill="#1E293B"/>
+        <circle cx="52.2" cy="53.8" r="1.4" fill="#FFFFFF"/><circle cx="70.2" cy="53.8" r="1.4" fill="#FFFFFF"/>
+        <polygon points="56,62 64,62 60,67" fill="#FB7185"/>
+        <path d="M54 68 Q60 73 66 68" stroke="#78350F" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>`,
+
+      dog: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+        <ellipse cx="60" cy="111" rx="30" ry="5" fill="rgba(15,23,42,0.18)"/>
+        <path d="M84 82 Q104 68 100 54" stroke="#D97706" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <ellipse cx="60" cy="86" rx="28" ry="22" fill="#FBBF24"/>
+        <ellipse cx="44" cy="105" rx="9" ry="6" fill="#F59E0B"/><ellipse cx="76" cy="105" rx="9" ry="6" fill="#F59E0B"/>
+        <rect x="38" y="70" width="44" height="9" rx="4.5" fill="#EF4444"/>
+        <circle cx="60" cy="82" r="5" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/>
+        <ellipse cx="30" cy="52" rx="11" ry="22" transform="rotate(15 30 52)" fill="#B45309"/>
+        <ellipse cx="90" cy="52" rx="11" ry="22" transform="rotate(-15 90 52)" fill="#B45309"/>
+        <circle cx="60" cy="52" r="26" fill="#FBBF24"/>
+        <ellipse cx="60" cy="60" rx="13" ry="10" fill="#FEF3C7"/>
+        <circle cx="49" cy="46" r="4.2" fill="#1E293B"/><circle cx="71" cy="46" r="4.2" fill="#1E293B"/>
+        <circle cx="50.5" cy="44.5" r="1.4" fill="#FFFFFF"/><circle cx="72.5" cy="44.5" r="1.4" fill="#FFFFFF"/>
+        <ellipse cx="60" cy="56" rx="5.5" ry="4" fill="#1E293B"/>
+        <path d="M56 66 C56 75, 64 75, 64 66 Z" fill="#FB7185"/>
+      </svg>`,
+
+      cat: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+        <ellipse cx="60" cy="111" rx="28" ry="5" fill="rgba(15,23,42,0.18)"/>
+        <path d="M84 94 C106 94, 108 66, 94 64" stroke="#EA580C" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <polygon points="34,42 36,16 54,32" fill="#F97316"/><polygon points="38,38 39,23 50,33" fill="#FDA4AF"/>
+        <polygon points="86,42 84,16 66,32" fill="#F97316"/><polygon points="82,38 81,23 70,33" fill="#FDA4AF"/>
+        <ellipse cx="60" cy="86" rx="26" ry="22" fill="#F97316"/>
+        <ellipse cx="60" cy="90" rx="13" ry="12" fill="#FFEDD5"/>
+        <ellipse cx="47" cy="105" rx="8" ry="5.5" fill="#FFEDD5"/><ellipse cx="73" cy="105" rx="8" ry="5.5" fill="#FFEDD5"/>
+        <ellipse cx="60" cy="52" rx="27" ry="23" fill="#F97316"/>
+        <path d="M52 31 L54 40 M60 29 L60 39 M68 31 L66 40" stroke="#C2410C" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="49" cy="50" r="4.2" fill="#1E293B"/><circle cx="71" cy="50" r="4.2" fill="#1E293B"/>
+        <circle cx="50.5" cy="48.5" r="1.4" fill="#FFFFFF"/><circle cx="72.5" cy="48.5" r="1.4" fill="#FFFFFF"/>
+        <polygon points="56,57 64,57 60,62" fill="#FB7185"/>
+        <path d="M40 57 L22 54 M40 61 L22 63 M80 57 L98 54 M80 61 L98 63" stroke="#7C2D12" stroke-width="2" stroke-linecap="round"/>
+      </svg>`,
+
+      bedroom: `<svg viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <rect width="360" height="156" fill="#E0E7FF"/>
+        <rect y="156" width="360" height="64" fill="#D4A373"/>
+        <line x1="0" y1="156" x2="360" y2="156" stroke="#B07D52" stroke-width="4"/>
+        <rect x="224" y="26" width="84" height="68" rx="6" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="6"/>
+        <line x1="266" y1="26" x2="266" y2="94" stroke="#FFFFFF" stroke-width="4"/>
+        <line x1="224" y1="60" x2="308" y2="60" stroke="#FFFFFF" stroke-width="4"/>
+        <path d="M218 22 L236 22 L228 100 L214 100 Z" fill="#FDE68A"/>
+        <path d="M314 22 L296 22 L304 100 L318 100 Z" fill="#FDE68A"/>
+        <ellipse cx="180" cy="190" rx="124" ry="18" fill="#A5B4FC"/>
+        <rect x="34" y="102" width="136" height="68" rx="8" fill="#7C2D12"/>
+        <rect x="42" y="114" width="120" height="52" rx="6" fill="#FFFFFF"/>
+        <rect x="46" y="108" width="48" height="22" rx="8" fill="#FEF3C7" stroke="#FDE68A" stroke-width="2"/>
+        <rect x="98" y="108" width="48" height="22" rx="8" fill="#FEF3C7" stroke="#FDE68A" stroke-width="2"/>
+        <rect x="42" y="128" width="120" height="36" rx="6" fill="#3B82F6"/>
+        <rect x="188" y="132" width="46" height="38" rx="4" fill="#9A3412"/>
+        <polygon points="194,120 228,120 220,96 202,96" fill="#FBBF24"/>
+      </svg>`,
+
+      bathroom: `<svg viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <rect width="360" height="156" fill="#E0F2FE"/>
+        <g stroke="#BAE6FD" stroke-width="1.5">
+          <line x1="0" y1="30" x2="360" y2="30"/><line x1="0" y1="60" x2="360" y2="60"/>
+          <line x1="0" y1="90" x2="360" y2="90"/><line x1="0" y1="120" x2="360" y2="120"/>
+          <line x1="72" y1="0" x2="72" y2="156"/><line x1="144" y1="0" x2="144" y2="156"/>
+          <line x1="216" y1="0" x2="216" y2="156"/><line x1="288" y1="0" x2="288" y2="156"/>
+        </g>
+        <rect y="156" width="360" height="64" fill="#CFFAFE"/>
+        <line x1="0" y1="156" x2="360" y2="156" stroke="#67E8F9" stroke-width="4"/>
+        <rect x="110" y="178" width="140" height="22" rx="10" fill="#67E8F9"/>
+        <rect x="302" y="72" width="28" height="46" rx="4" fill="#FB7185"/>
+        <rect x="298" y="68" width="36" height="6" rx="3" fill="#64748B"/>
+        <rect x="228" y="34" width="52" height="58" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="4"/>
+        <rect x="234" y="40" width="40" height="46" rx="8" fill="#E0F2FE"/>
+        <rect x="244" y="116" width="20" height="46" fill="#FFFFFF"/>
+        <path d="M220 112 L288 112 Q288 132 254 132 Q220 132 220 112 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+        <circle cx="62" cy="116" r="14" fill="#FFFFFF"/><circle cx="84" cy="112" r="16" fill="#FFFFFF"/>
+        <circle cx="108" cy="115" r="14" fill="#FFFFFF"/><circle cx="132" cy="112" r="15" fill="#FFFFFF"/>
+        <circle cx="122" cy="106" r="8" fill="#FACC15"/><circle cx="130" cy="98" r="6" fill="#FACC15"/>
+        <polygon points="135,98 142,100 135,102" fill="#F97316"/>
+        <path d="M32 118 L178 118 Q178 168 138 168 L72 168 Q32 168 32 118 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+      </svg>`,
+
+      kitchen: `<svg viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <rect width="360" height="156" fill="#FEF9C3"/>
+        <rect y="156" width="360" height="64" fill="#FDE68A"/>
+        <line x1="0" y1="156" x2="360" y2="156" stroke="#D97706" stroke-width="4"/>
+        <rect x="116" y="20" width="96" height="44" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+        <line x1="164" y1="20" x2="164" y2="64" stroke="#CBD5E1" stroke-width="3"/>
+        <polygon points="236,20 314,20 326,52 224,52" fill="#94A3B8"/>
+        <rect x="28" y="42" width="70" height="126" rx="8" fill="#6EE7B7" stroke="#059669" stroke-width="3"/>
+        <line x1="28" y1="88" x2="98" y2="88" stroke="#059669" stroke-width="3"/>
+        <rect x="114" y="108" width="102" height="60" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+        <rect x="110" y="102" width="110" height="10" rx="3" fill="#B45309"/>
+        <rect x="234" y="106" width="84" height="62" rx="4" fill="#475569"/>
+        <rect x="244" y="122" width="64" height="36" rx="4" fill="#1E293B"/>
+        <rect x="256" y="88" width="34" height="18" rx="3" fill="#EF4444"/>
+      </svg>`,
+
+      'dining room': `<svg viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <rect width="360" height="156" fill="#FFEDD5"/>
+        <rect y="156" width="360" height="64" fill="#D4A373"/>
+        <line x1="0" y1="156" x2="360" y2="156" stroke="#B07D52" stroke-width="4"/>
+        <line x1="180" y1="0" x2="180" y2="46" stroke="#78350F" stroke-width="3"/>
+        <path d="M144 68 Q180 32 216 68 Z" fill="#F59E0B"/>
+        <rect x="44" y="42" width="60" height="44" rx="4" fill="#FFFFFF" stroke="#B45309" stroke-width="4"/>
+        <circle cx="74" cy="62" r="10" fill="#FDE047"/>
+        <rect x="58" y="114" width="38" height="58" rx="4" fill="#9A3412"/>
+        <rect x="264" y="114" width="38" height="58" rx="4" fill="#9A3412"/>
+        <rect x="86" y="126" width="188" height="14" rx="5" fill="#B45309"/>
+        <rect x="102" y="140" width="12" height="38" rx="2" fill="#78350F"/>
+        <rect x="246" y="140" width="12" height="38" rx="2" fill="#78350F"/>
+        <path d="M158 116 L202 116 Q198 128 180 128 Q162 128 158 116 Z" fill="#F59E0B"/>
+        <circle cx="170" cy="112" r="7" fill="#EF4444"/><circle cx="182" cy="110" r="8" fill="#4ADE80"/><circle cx="192" cy="113" r="6.5" fill="#FB923C"/>
+      </svg>`,
+
+      'living room': `<svg viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <rect width="360" height="156" fill="#ECFDF5"/>
+        <rect y="156" width="360" height="64" fill="#D4A373"/>
+        <line x1="0" y1="156" x2="360" y2="156" stroke="#B07D52" stroke-width="4"/>
+        <rect x="58" y="170" width="244" height="34" rx="14" fill="#FDE68A" stroke="#F59E0B" stroke-width="2"/>
+        <polygon points="28,136 60,136 54,168 34,168" fill="#EA580C"/>
+        <ellipse cx="34" cy="114" rx="14" ry="20" transform="rotate(-24 34 114)" fill="#16A34A"/>
+        <ellipse cx="54" cy="108" rx="14" ry="22" transform="rotate(18 54 108)" fill="#22C55E"/>
+        <rect x="312" y="64" width="6" height="104" fill="#78350F"/>
+        <polygon points="294,68 336,68 326,38 304,38" fill="#FBBF24"/>
+        <rect x="218" y="128" width="76" height="38" rx="4" fill="#9A3412"/>
+        <rect x="226" y="78" width="60" height="38" rx="4" fill="#1E293B"/>
+        <rect x="230" y="82" width="52" height="30" rx="2" fill="#38BDF8"/>
+        <rect x="78" y="96" width="124" height="44" rx="12" fill="#F43F5E"/>
+        <rect x="72" y="118" width="136" height="42" rx="10" fill="#E11D48"/>
+        <rect x="86" y="106" width="24" height="24" rx="6" transform="rotate(-10 86 106)" fill="#FACC15"/>
+        <rect x="166" y="106" width="24" height="24" rx="6" transform="rotate(10 166 106)" fill="#34D399"/>
+      </svg>`
+    };
+
+    /* =========================================================================
+     * 2. QR CODE RENDERER (Offline-safe fallback)
+     * ========================================================================= */
+    function renderInlineQRSvg(text) {
+      const encoded = encodeURIComponent(text);
+      const imgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encoded}`;
+      return `
+        <img src="${imgUrl}" alt="QR Code for ${state.roomCode}"
+          class="w-full h-full object-contain rounded-xl"
+          onerror="this.outerHTML='<div class=\\'p-4 text-center\\'><div class=\\'font-display font-bold text-3xl text-ink tracking-widest mb-1\\'>${state.roomCode}</div><div class=\\'text-xs font-bold text-amber-800/70\\'>Enter this code on iPads</div></div>'" />
+      `;
+    }
+
+    /* =========================================================================
+     * 3. WEB AUDIO SFX + ELEVENLABS & BROWSER TTS ENGINE (Smartboard-Only!)
+     * ========================================================================= */
+    let audioCtx = null;
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      } catch (e) {}
+      return audioCtx;
+    }
+
+    function playSFX(kind) {
+      if (state.settings.muted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        if (kind === 'shutter-open' || kind === 'shutter-close') {
+          const len = Math.floor(ctx.sampleRate * 0.08);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+          const src = ctx.createBufferSource(); src.buffer = buf;
+          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(kind === 'shutter-open' ? 2300 : 1350, now);
+          const g = ctx.createGain(); g.gain.setValueAtTime(0.32, now); g.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+          src.connect(bp); bp.connect(g); g.connect(ctx.destination); src.start(now);
+        } else if (kind === 'tick') {
+          const o = ctx.createOscillator(); const g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(880, now);
+          g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.06);
+        } else if (kind === 'pop') {
+          const o = ctx.createOscillator(); const g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(460, now); o.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+          g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.075);
+        } else if (kind === 'lock') {
+          const o = ctx.createOscillator(); const g = ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(580, now); o.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+          g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.13);
+        } else if (kind === 'reveal') {
+          [523.25, 659.25, 783.99].forEach((f, i) => {
+            const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(f, now + i * 0.07);
+            g.gain.setValueAtTime(0.12, now + i * 0.07); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.34);
+            o.connect(g); g.connect(ctx.destination); o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.36);
+          });
+        }
+      } catch (e) {}
+    }
+
+    const EL_STORAGE_KEY = 'snapshot_shutter_el_api_key';
+    const elAudioCache = new Map();
+    let currentAudioEl = null;
+    let availableBrowserVoices = [];
+
+    function sanitizeApiKey(raw) {
+      return (raw || '').trim().replace(/^["']|["']$/g, '');
+    }
+
+    function refreshBrowserVoices() {
+      try {
+        if ('speechSynthesis' in window) {
+          availableBrowserVoices = window.speechSynthesis.getVoices() || [];
+        }
+      } catch (e) {}
+    }
+    if ('speechSynthesis' in window) {
+      refreshBrowserVoices();
+      window.speechSynthesis.onvoiceschanged = refreshBrowserVoices;
+    }
+
+    function stopAllTTS() {
+      try {
+        if (currentAudioEl) {
+          currentAudioEl.pause();
+          currentAudioEl.currentTime = 0;
+          currentAudioEl = null;
+        }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+    }
+
+    function clearElAudioCache() {
+      elAudioCache.forEach(url => { try { URL.revokeObjectURL(url); } catch (e) {} });
+      elAudioCache.clear();
+      showToast('Cleared cached voice clips');
+      if (!document.getElementById('settings-modal').classList.contains('hidden')) renderSettingsBody();
+    }
+
+    async function parseElError(res) {
+      let detail = '';
+      try {
+        const json = await res.json();
+        const msg = json?.detail?.message || json?.detail?.status || (typeof json?.detail === 'string' ? json.detail : '');
+        detail = msg ? ` — ${msg}` : '';
+      } catch (e) {}
+      return `HTTP ${res.status}${detail}`;
+    }
+
+    async function loadElevenLabsVoices() {
+      const apiKey = sanitizeApiKey(localStorage.getItem(EL_STORAGE_KEY));
+      if (!apiKey) {
+        state.elStatus = 'Enter an API key first.';
+        renderSettingsBody();
+        return;
+      }
+      state.elStatus = 'Loading voices...';
+      renderSettingsBody();
+
+      const allVoices = [];
+      let nextToken = null;
+      let pages = 0;
+
+      try {
+        do {
+          const url = new URL('https://api.elevenlabs.io/v2/voices');
+          url.searchParams.set('page_size', '100');
+          if (nextToken) url.searchParams.set('next_page_token', nextToken);
+
+          const res = await fetch(url.toString(), { headers: { 'xi-api-key': apiKey } });
+          if (!res.ok) throw new Error(await parseElError(res));
+          const data = await res.json();
+          if (Array.isArray(data.voices)) allVoices.push(...data.voices);
+          nextToken = data.has_more ? data.next_page_token : null;
+          pages++;
+        } while (nextToken && pages < 5);
+
+        state.elVoices = allVoices.map(v => ({
+          voice_id: v.voice_id,
+          name: v.name,
+          accent: v.labels?.accent || '',
+          gender: v.labels?.gender || ''
+        }));
+        if (state.elVoices.length && !state.tts.elVoiceId) {
+          state.tts.elVoiceId = state.elVoices[0].voice_id;
+          saveTtsSettings();
+        }
+        state.elStatus = `Loaded ${state.elVoices.length} voice${state.elVoices.length === 1 ? '' : 's'}.`;
+      } catch (err) {
+        state.elStatus = err.message || 'Network/sandbox error reaching api.elevenlabs.io';
+      }
+      renderSettingsBody();
+    }
+
+    function speakBrowserFallback(text) {
+      try {
+        if (!('speechSynthesis' in window) || !text) return;
+        stopAllTTS();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = Number(state.tts.browserRate) || 0.9;
+        if (state.tts.browserVoiceName) {
+          const match = availableBrowserVoices.find(v => v.name === state.tts.browserVoiceName);
+          if (match) utter.voice = match;
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    async function speakOnSmartboard(text) {
+      if (state.view === 'ipad' || !text) return;
+      stopAllTTS();
+
+      const useEL = state.tts.engine === 'elevenlabs';
+      const apiKey = sanitizeApiKey(localStorage.getItem(EL_STORAGE_KEY));
+      const voiceId = (state.tts.elManualVoiceId || state.tts.elVoiceId || '').trim();
+      const modelId = (state.tts.elCustomModelId || state.tts.elModelId || 'eleven_flash_v2_5').trim();
+
+      if (useEL && apiKey && voiceId) {
+        const cacheKey = `${voiceId}|${modelId}|${text}`;
+        try {
+          let blobUrl = elAudioCache.get(cacheKey);
+          if (!blobUrl) {
+            const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+              method: 'POST',
+              headers: {
+                'xi-api-key': apiKey,
+                'Content-Type': 'application/json',
+                'Accept': 'audio/mpeg'
+              },
+              body: JSON.stringify({ text, model_id: modelId })
+            });
+            if (!res.ok) throw new Error(await parseElError(res));
+            const blob = await res.blob();
+            blobUrl = URL.createObjectURL(blob);
+            elAudioCache.set(cacheKey, blobUrl);
+          }
+          state.lastEngineUsed = 'ElevenLabs';
+          state.elFallbackNote = '';
+          const audio = new Audio(blobUrl);
+          currentAudioEl = audio;
+          await audio.play();
+          render();
+          return;
+        } catch (err) {
+          state.lastEngineUsed = 'Fallback';
+          state.elFallbackNote = `ElevenLabs fallback (${err.message || 'error'})`;
+          showToast('ElevenLabs unavailable — using browser voice');
+          speakBrowserFallback(text);
+          render();
+          return;
+        }
+      }
+
+      if (useEL && (!apiKey || !voiceId)) {
+        state.lastEngineUsed = 'Fallback';
+        state.elFallbackNote = 'No API key or voice selected — using browser voice';
+      } else {
+        state.lastEngineUsed = 'Browser';
+        state.elFallbackNote = '';
+      }
+      speakBrowserFallback(text);
+      render();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const txt = document.getElementById('toast-text');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2400);
+    }
+
+    function triggerConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      if (!layer) return;
+      const colors = ['#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#A78BFA', '#F43F5E'];
+      for (let i = 0; i < 34; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+        el.style.animationDelay = (Math.random() * 0.35) + 's';
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+    }
+
+    /* =========================================================================
+     * 4. STATE, SHUFFLE-BAG, CAPITALIZATION & PUNCTUATION FORMATTER, SYNC
+     * ========================================================================= */
+    function randomRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function loadJsonStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? { ...fallback, ...JSON.parse(raw) } : { ...fallback };
+      } catch (e) { return { ...fallback }; }
+    }
+
+    /**
+     * Join an array of word/punctuation tokens cleanly without spaces before ".".
+     */
+    function formatSentenceFromTokens(tokens) {
+      return (tokens || []).join(' ').replace(/\s+([.,!?])/g, '$1').trim();
+    }
+
+    function capitalizeWord(word) {
+      if (!word) return '';
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramMode = urlParams.get('mode') || urlParams.get('role');
+    const paramRoom = (urlParams.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    const isStandaloneStudent = paramMode === 'student';
+
+    let savedStuId = sessionStorage.getItem('snapshot_shutter_stu_id');
+    if (!savedStuId) {
+      savedStuId = 's_' + Math.random().toString(36).slice(2, 9);
+      sessionStorage.setItem('snapshot_shutter_stu_id', savedStuId);
+    }
+
+    const state = {
+      view: isStandaloneStudent ? 'ipad' : 'split',
+      isStandaloneStudent,
+      roomCode: paramRoom || randomRoomCode(),
+      phase: 'idle', // 'idle' | 'flash' | 'build' | 'reveal'
+      roundIndex: 1,
+      flashRemaining: 0,
+      showFlashBurst: false,
+      developingAnim: false,
+      wobbleTray: false,
+      activeSettingsTab: 'game',
+      settings: loadJsonStorage('snapshot_shutter_game_settings', {
+        flashDuration: 5, // 0 = Manual close
+        sentencePattern: 'the_all', // 'the_all' | 'my_family'
+        includeFamily: true,
+        includePets: true,
+        includeRooms: true,
+        addDecoy: false,
+        tileMode: 'grouped', // 'grouped' | 'separate'
+        // NEW: Capitalization & Punctuation Defaults
+        capitalizeFirst: true,
+        periodMode: 'separate', // 'separate' | 'attached' | 'off'
+        muted: false,
+        autoReadAnswer: true,
+        // Question Above Photo Settings
+        showQuestion: true,
+        questionPhrasing: 'full', // 'full' | 'contracted' | 'blank' | 'generic'
+        questionTiming: 'always', // 'always' | 'hide_build' | 'flash_reveal'
+        highlightSubject: true,
+        autoReadQuestion: false,
+      }),
+      tts: loadJsonStorage('snapshot_shutter_tts_settings', {
+        engine: 'browser',
+        elVoiceId: '',
+        elManualVoiceId: '',
+        elModelId: 'eleven_flash_v2_5',
+        elCustomModelId: '',
+        browserVoiceName: '',
+        browserRate: 0.9,
+      }),
+      elVoices: [],
+      elStatus: '',
+      elShowKey: false,
+      elFallbackNote: '',
+      lastEngineUsed: 'Browser',
+      shuffleBags: { family: [], pet: [], room: [], kind: [] },
+      currentRound: null,
+      students: {},
+      localStudentId: savedStuId,
+      localStudentName: sessionStorage.getItem('snapshot_shutter_stu_name') || (isStandaloneStudent ? '' : 'Seat 12'),
+      localJoined: isStandaloneStudent ? Boolean(sessionStorage.getItem('snapshot_shutter_stu_name')) : true,
+      ipadPlacedIndices: [],
+      ipadLockedRound: 0,
+      ipadLastResult: null,
+      fbUrl: localStorage.getItem('snapshot_shutter_fb_url') || '',
+      fbConnected: false,
+    };
+
+    function saveSettings() {
+      try { localStorage.setItem('snapshot_shutter_game_settings', JSON.stringify(state.settings)); } catch (e) {}
+    }
+    function saveTtsSettings() {
+      try { localStorage.setItem('snapshot_shutter_tts_settings', JSON.stringify(state.tts)); } catch (e) {}
+    }
+
+    function drawFromBag(bagKey, sourceList) {
+      let bag = state.shuffleBags[bagKey];
+      if (!bag || bag.length === 0) {
+        bag = [...sourceList].sort(() => Math.random() - 0.5);
+      }
+      const pick = bag.pop();
+      state.shuffleBags[bagKey] = bag;
+      return pick;
+    }
+
+    function buildRoundObject() {
+      const s = state.settings;
+      const allowFamily = Boolean(s.includeFamily);
+      const allowPets = Boolean(s.includePets);
+      const activeKinds = [];
+      if (allowFamily || (!allowFamily && !allowPets)) activeKinds.push('family');
+      if (allowPets) activeKinds.push('pet');
+
+      const kind = drawFromBag('kind', activeKinds);
+      const subject = kind === 'family'
+        ? drawFromBag('family', FAMILY_LIST)
+        : drawFromBag('pet', PETS_LIST);
+
+      const room = drawFromBag('room', ROOMS_LIST);
+      const roomTokens = s.tileMode === 'grouped' ? [room] : room.split(' ');
+      const det = (s.sentencePattern === 'my_family' && kind === 'family') ? 'my' : 'the';
+
+      const baseTokens = [det, subject, 'is', 'in', 'the', ...roomTokens];
+
+      // Apply capitalization to FIRST token when enabled (middle/room words remain lowercase)
+      const capOn = Boolean(s.capitalizeFirst);
+      const targetTokens = baseTokens.map((tok, i) => (i === 0 && capOn ? capitalizeWord(tok) : tok.toLowerCase()));
+
+      // Apply period punctuation mode
+      const periodMode = s.periodMode || 'separate';
+      if (periodMode === 'separate') {
+        targetTokens.push('.');
+      } else if (periodMode === 'attached') {
+        targetTokens[targetTokens.length - 1] = targetTokens[targetTokens.length - 1] + '.';
+      }
+
+      const bankItems = targetTokens.map((text, i) => ({
+        id: `t_${i}_${text}`,
+        text,
+        isPeriod: text === '.',
+        isDecoy: false
+      }));
+
+      // Optional 1 decoy word (wrong room so it's clearly picture-dependent)
+      if (s.addDecoy) {
+        const wrongRooms = ROOMS_LIST.filter(rm => rm !== room);
+        const decoyRoom = wrongRooms[Math.floor(Math.random() * wrongRooms.length)];
+        const decoyBase = s.tileMode === 'grouped' ? decoyRoom : decoyRoom.split(' ')[0];
+        const decoyText = periodMode === 'attached' ? `${decoyBase}.` : decoyBase;
+        if (!targetTokens.includes(decoyText)) {
+          bankItems.push({ id: `decoy_${Date.now()}`, text: decoyText, isPeriod: false, isDecoy: true });
+        }
+      }
+
+      // Shuffle and retry up to 10 times so the bank never starts in the exact solved order
+      const targetKey = targetTokens.join('|');
+      let attempts = 0;
+      do {
+        for (let i = bankItems.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [bankItems[i], bankItems[j]] = [bankItems[j], bankItems[i]];
+        }
+        attempts++;
+      } while (attempts < 10 && bankItems.slice(0, targetTokens.length).map(x => x.text).join('|') === targetKey);
+
+      const targetSentence = formatSentenceFromTokens(targetTokens);
+      const displayBase = formatSentenceFromTokens(baseTokens);
+      const displaySentence = capitalizeWord(displayBase) + '.';
+
+      return {
+        kind, subject, det, room,
+        targetTokens,
+        tileBank: bankItems,
+        targetSentence,
+        displaySentence,
+        capitalizeFirst: capOn,
+        periodMode
+      };
+    }
+
+    function getQuestionData(round) {
+      if (!round) return { html: '', spoken: '' };
+      const phrasing = state.settings.questionPhrasing || 'full';
+      const highlight = Boolean(state.settings.highlightSubject);
+      const det = (state.settings.sentencePattern === 'my_family' && round.kind === 'family') ? 'my' : 'the';
+      const subj = round.subject;
+      const genericWord = round.kind === 'family' ? 'person' : 'pet';
+
+      const wrapSubj = (word) => highlight
+        ? `<span class="inline-block px-3 py-0.5 mx-0.5 rounded-xl bg-amber-300 text-ink border-2 border-amber-600/50 shadow-sm">${word}</span>`
+        : word;
+
+      if (phrasing === 'contracted') {
+        return { html: `Where's ${det} ${wrapSubj(subj)}?`, spoken: `Where's ${det} ${subj}?` };
+      }
+      if (phrasing === 'blank') {
+        return { html: `Where is ${det} <span class="inline-block px-3 py-0.5 mx-0.5 rounded-xl border-b-4 border-dashed border-amber-700 text-amber-800/70">______</span>?`, spoken: `Where is ${det} blank?` };
+      }
+      if (phrasing === 'generic') {
+        return { html: `Where is the ${wrapSubj(genericWord)}?`, spoken: `Where is the ${genericWord}?` };
+      }
+      return { html: `Where is ${det} ${wrapSubj(subj)}?`, spoken: `Where is ${det} ${subj}?` };
+    }
+
+    function shouldShowQuestionBanner() {
+      if (!state.settings.showQuestion) return false;
+      const timing = state.settings.questionTiming || 'always';
+      if (timing === 'always') return true;
+      if (timing === 'hide_build') return state.phase !== 'build';
+      if (timing === 'flash_reveal') return state.phase === 'flash' || state.phase === 'reveal';
+      return true;
+    }
+
+    /* --- Local BroadcastChannel + Storage + Optional Firebase RTDB REST --- */
+    let bus = null;
+    try {
+      if ('BroadcastChannel' in window) {
+        bus = new BroadcastChannel('snapshot_shutter_v4');
+        bus.onmessage = (ev) => {
+          const msg = ev.data;
+          if (!msg || msg.roomCode !== state.roomCode) return;
+          if (msg.type === 'ROOM_STATE') applyIncomingState(msg.payload);
+          if (msg.type === 'STUDENT_UPDATE') { state.students[msg.id] = msg.data; render(); }
+          if (msg.type === 'STUDENT_KICK' && msg.id === state.localStudentId) {
+            state.localJoined = false;
+            sessionStorage.removeItem('snapshot_shutter_stu_name');
+            showToast('You were removed from the room.');
+            render();
+          }
+        };
+      }
+    } catch (e) {}
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === `ss_room_${state.roomCode}` && ev.newValue) {
+        try { applyIncomingState(JSON.parse(ev.newValue)); } catch (e) {}
+      }
+    });
+
+    let fbPollTimer = null;
+    function cleanFbBase(url) { return (url || '').trim().replace(/\/+$/, ''); }
+
+    function publishRoomState() {
+      // STRICT: Never send API keys or secrets to BroadcastChannel / localStorage / Firebase
+      const payload = {
+        phase: state.phase,
+        roundIndex: state.roundIndex,
+        flashRemaining: state.flashRemaining,
+        currentRound: state.currentRound,
+        tileMode: state.settings.tileMode,
+        capitalizeFirst: state.settings.capitalizeFirst,
+        periodMode: state.settings.periodMode,
+        roomCode: state.roomCode,
+        updatedAt: Date.now()
+      };
+      try { if (bus) bus.postMessage({ type: 'ROOM_STATE', roomCode: state.roomCode, payload }); } catch (e) {}
+      try { localStorage.setItem(`ss_room_${state.roomCode}`, JSON.stringify(payload)); } catch (e) {}
+
+      if (state.fbConnected && state.fbUrl) {
+        fetch(`${cleanFbBase(state.fbUrl)}/snapshot_shutter_rooms/${state.roomCode}/state.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      }
+    }
+
+    function publishStudent(id, data) {
+      state.students[id] = data;
+      try { if (bus) bus.postMessage({ type: 'STUDENT_UPDATE', roomCode: state.roomCode, id, data }); } catch (e) {}
+      if (state.fbConnected && state.fbUrl) {
+        fetch(`${cleanFbBase(state.fbUrl)}/snapshot_shutter_rooms/${state.roomCode}/submissions/${encodeURIComponent(id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        }).catch(() => {});
+      }
+    }
+
+    function applyIncomingState(payload) {
+      if (!payload) return;
+      const prevPhase = state.phase;
+      const prevRound = state.roundIndex;
+      state.phase = payload.phase || state.phase;
+      state.roundIndex = payload.roundIndex || state.roundIndex;
+      state.flashRemaining = payload.flashRemaining ?? state.flashRemaining;
+      if (payload.currentRound) state.currentRound = payload.currentRound;
+      if (state.roundIndex !== prevRound) {
+        state.ipadPlacedIndices = [];
+        state.ipadLockedRound = 0;
+        state.ipadLastResult = null;
+      }
+      if (state.phase === 'reveal' && prevPhase !== 'reveal') evaluateLocalStudent();
+      render();
+    }
+
+    function connectFirebase(url) {
+      const base = cleanFbBase(url);
+      if (!base.startsWith('https://')) {
+        showToast('Enter a valid https:// Firebase RTDB URL');
+        return;
+      }
+      state.fbUrl = base;
+      state.fbConnected = true;
+      localStorage.setItem('snapshot_shutter_fb_url', base);
+      clearInterval(fbPollTimer);
+      fbPollTimer = setInterval(async () => {
+        if (!state.fbConnected) return;
+        try {
+          if (state.view === 'ipad') {
+            const res = await fetch(`${base}/snapshot_shutter_rooms/${state.roomCode}/state.json`);
+            if (res.ok) applyIncomingState(await res.json());
+          } else {
+            const res = await fetch(`${base}/snapshot_shutter_rooms/${state.roomCode}/submissions.json`);
+            if (res.ok) {
+              const data = await res.json();
+              if (data) { state.students = data; render(); }
+            }
+          }
+        } catch (e) {}
+      }, 1400);
+      publishRoomState();
+      showToast('Firebase Live connected!');
+      renderSettingsBody();
+      render();
+    }
+
+    function disconnectFirebase() {
+      state.fbConnected = false;
+      clearInterval(fbPollTimer);
+      showToast('Switched to Local Sync');
+      renderSettingsBody();
+      render();
+    }
+
+    /* =========================================================================
+     * 5. GAME LOOP ACTIONS
+     * ========================================================================= */
+    let flashTimer = null;
+    function stopFlashTimer() { if (flashTimer) { clearInterval(flashTimer); flashTimer = null; } }
+
+    function ensureLocalJoined() {
+      if (!state.students[state.localStudentId] && state.localStudentName) {
+        publishStudent(state.localStudentId, {
+          name: state.localStudentName, stars: 0, submittedRound: 0, submittedText: '', submittedWords: []
+        });
+      }
+    }
+
+    function startFlash(secondsOverride = null) {
+      stopFlashTimer();
+      stopAllTTS();
+      if (!state.currentRound) state.currentRound = buildRoundObject();
+      state.phase = 'flash';
+      const dur = secondsOverride !== null ? secondsOverride : Number(state.settings.flashDuration);
+      state.flashRemaining = dur > 0 ? dur : 0;
+      state.showFlashBurst = true;
+      playSFX('shutter-open');
+      setTimeout(() => { state.showFlashBurst = false; render(); }, 340);
+      publishRoomState();
+      render();
+
+      if (dur > 0) {
+        flashTimer = setInterval(() => {
+          state.flashRemaining -= 1;
+          if (state.flashRemaining > 0) {
+            playSFX('tick');
+            publishRoomState();
+            render();
+          } else {
+            closeShutterToBuild();
+          }
+        }, 1000);
+      }
+    }
+
+    function closeShutterToBuild() {
+      stopFlashTimer();
+      state.phase = 'build';
+      state.flashRemaining = 0;
+      playSFX('shutter-close');
+      publishRoomState();
+      render();
+    }
+
+    function triggerReveal() {
+      stopFlashTimer();
+      state.phase = 'reveal';
+      state.developingAnim = true;
+      playSFX('reveal');
+      evaluateLocalStudent();
+      publishRoomState();
+      render();
+      setTimeout(() => { state.developingAnim = false; }, 900);
+      if (state.settings.autoReadAnswer && state.currentRound && state.view !== 'ipad') {
+        speakOnSmartboard(state.currentRound.displaySentence);
+      }
+    }
+
+    function nextRound() {
+      stopFlashTimer();
+      stopAllTTS();
+      state.roundIndex += 1;
+      state.phase = 'idle';
+      state.flashRemaining = 0;
+      state.currentRound = buildRoundObject();
+      state.ipadPlacedIndices = [];
+      state.ipadLockedRound = 0;
+      state.ipadLastResult = null;
+      Object.keys(state.students).forEach(id => {
+        state.students[id] = { ...state.students[id], submittedRound: 0, submittedText: '', submittedWords: [] };
+        publishStudent(id, state.students[id]);
+      });
+      publishRoomState();
+      render();
+      if (state.settings.autoReadQuestion && state.settings.showQuestion && state.view !== 'ipad') {
+        const q = getQuestionData(state.currentRound);
+        speakOnSmartboard(q.spoken);
+      }
+    }
+
+    function evaluateLocalStudent() {
+      const me = state.students[state.localStudentId];
+      if (!me || !state.currentRound) return;
+      if (me.submittedRound !== state.roundIndex) { state.ipadLastResult = null; return; }
+      const isExact = me.submittedText === state.currentRound.targetSentence;
+      state.ipadLastResult = { isExact, submittedText: me.submittedText, submittedWords: me.submittedWords || [] };
+      if (isExact && me.lastRewardedRound !== state.roundIndex) {
+        me.stars = (me.stars || 0) + 1;
+        me.lastRewardedRound = state.roundIndex;
+        publishStudent(state.localStudentId, me);
+        triggerConfetti();
+      }
+    }
+
+    function computeStats() {
+      const all = Object.values(state.students);
+      const locked = all.filter(s => s.submittedRound === state.roundIndex);
+      const exact = state.currentRound ? locked.filter(s => s.submittedText === state.currentRound.targetSentence).length : 0;
+      return { joined: all.length, locked: locked.length, exact };
+    }
+
+    /* =========================================================================
+     * 6. UI RENDERING
+     * ========================================================================= */
+    function renderTopBar() {
+      const stats = computeStats();
+      return `
+        <header class="h-[58px] shrink-0 px-3 sm:px-4 bg-white/95 border-b-2 border-amber-200 flex items-center justify-between gap-2 z-30 shadow-sm">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-ink text-amber-50 flex items-center justify-center text-lg shadow shrink-0">📷</div>
+            <div class="truncate">
+              <h1 class="font-display font-bold text-base sm:text-lg leading-none text-ink truncate">Snapshot Shutter</h1>
+              <div class="text-[10px] font-bold text-amber-800/70 leading-tight mt-0.5">Family &amp; Pets House · Round ${state.roundIndex}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            ${!state.isStandaloneStudent && state.view !== 'ipad' ? `
+              <button id="toggle-question-pill" class="toy-btn-sm px-2.5 sm:px-3 py-1.5 rounded-full border-2 font-display font-bold text-xs flex items-center gap-1.5 ${state.settings.showQuestion ? 'bg-amber-200 border-amber-600 text-ink' : 'bg-stone-100 border-stone-300 text-stone-500'}" title="Toggle Question Above Photo">
+                <span>❓</span><span class="hidden sm:inline">Question:</span><span>${state.settings.showQuestion ? 'On' : 'Off'}</span>
+              </button>
+            ` : ''}
+            <button id="open-qr-btn" class="toy-btn-sm px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 text-ink font-display font-bold text-xs sm:text-sm flex items-center gap-1.5" title="Open QR Join Modal">
+              <span class="tracking-widest">${state.roomCode}</span>
+              <span>▦</span>
+            </button>
+            <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-display font-bold text-xs">
+              <span class="w-2 h-2 rounded-full bg-emeraldtoy ${state.phase === 'build' ? 'tally-pulse' : ''}"></span>
+              <span>${stats.locked} / ${stats.joined} Locked</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${!state.isStandaloneStudent ? `
+              <div class="hidden md:flex bg-amber-50 p-0.5 rounded-xl border border-amber-200">
+                ${[
+                  { id: 'smartboard', label: 'Smartboard' },
+                  { id: 'ipad', label: 'Student iPad' },
+                  { id: 'split', label: 'Split' }
+                ].map(v => `
+                  <button data-view="${v.id}" class="view-switch-btn px-2.5 py-1.5 rounded-lg font-display font-semibold text-xs transition ${state.view === v.id ? 'bg-white text-ink shadow-sm' : 'text-amber-900/60 hover:text-ink'}">
+                    ${v.label}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+            <button id="mute-btn" class="toy-btn-sm w-10 h-10 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center justify-center text-base" title="Toggle SFX">
+              ${state.settings.muted ? '🔇' : '🔊'}
+            </button>
+            ${!state.isStandaloneStudent ? `
+              <button id="open-settings-btn" class="toy-btn-sm w-10 h-10 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center justify-center text-base" title="Settings">⚙️</button>
+            ` : ''}
+          </div>
+        </header>
+      `;
+    }
+
+    function renderSmartboardView() {
+      const stats = computeStats();
+      const r = state.currentRound;
+      const qData = getQuestionData(r);
+      const showQ = shouldShowQuestionBanner();
+      const isShutterClosed = state.phase === 'build';
+      const isIdle = state.phase === 'idle';
+      const maxDur = Number(state.settings.flashDuration);
+      const isManualFlash = state.phase === 'flash' && maxDur === 0;
+      const pctFlash = (state.phase === 'flash' && maxDur > 0) ? Math.max(0, Math.min(100, (state.flashRemaining / maxDur) * 100)) : 0;
+      const pctLocked = stats.joined > 0 ? Math.round((stats.locked / stats.joined) * 100) : 0;
+      const primaryLabel = state.phase === 'idle' ? 'Flash' : (state.phase === 'flash' ? 'Close Shutter' : 'Re-flash');
+
+      return `
+        <section class="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div class="flex-1 min-h-0 flex flex-col items-center justify-center p-2 sm:p-3.5 gap-2.5">
+
+            ${showQ && r ? `
+              <div class="w-full max-w-4xl shrink-0 q-pop question-banner-card rounded-2xl px-4 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-3">
+                <div class="flex-1 text-center font-display font-bold text-ink question-banner-text tracking-tight">
+                  ${qData.html}
+                </div>
+                <button id="read-question-btn" class="toy-btn-sm shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-300 hover:bg-amber-400 border-2 border-amber-700/60 text-ink flex items-center justify-center text-xl shadow" title="Read Question Aloud">
+                  🔊
+                </button>
+              </div>
+            ` : ''}
+
+            <div class="relative w-full flex-1 min-h-0 max-w-4xl flex flex-col bg-paper rounded-3xl p-2.5 sm:p-3.5 polaroid-shadow border-2 border-amber-200/80">
+              <div class="flex items-center justify-between px-1 mb-1.5 shrink-0 text-xs font-bold">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full ${state.phase === 'flash' ? 'bg-coral tally-pulse' : (state.phase === 'build' ? 'bg-ambertoy tally-pulse' : (state.phase === 'reveal' ? 'bg-emeraldtoy' : 'bg-stone-400'))}"></span>
+                  <span class="font-display tracking-wider text-ink uppercase">${state.phase === 'idle' ? 'READY' : state.phase}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900">${state.fbConnected ? '● Firebase Live' : '● Local Sync'}</span>
+              </div>
+
+              <div class="relative flex-1 min-h-0 rounded-2xl overflow-hidden bg-stone-900 border-2 border-amber-900/20">
+                ${isIdle ? `
+                  <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-amber-50 to-orange-50 text-center p-5">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white polaroid-shadow flex items-center justify-center text-4xl sm:text-5xl mb-2.5 border-4 border-amber-900/10">📸</div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink">Ready for the next photo!</h2>
+                    <p class="text-sm font-bold text-amber-800/75 mt-1">Tap <span class="text-coral">Flash</span> when everyone’s eyes are up.</p>
+                  </div>
+                ` : `
+                  <div class="relative w-full h-full ${state.developingAnim && state.phase === 'reveal' ? 'developing' : ''}">
+                    ${SVGS[r.room] || ''}
+                    ${state.phase === 'flash' ? `
+                      <div class="absolute inset-4 pointer-events-none z-10">
+                        <div class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-white/90 rounded-tl-md"></div>
+                        <div class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-white/90 rounded-tr-md"></div>
+                        <div class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-white/90 rounded-bl-md"></div>
+                        <div class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-white/90 rounded-br-md"></div>
+                      </div>
+                    ` : ''}
+                    <div class="absolute inset-x-0 bottom-2 sm:bottom-4 flex items-end justify-center px-6 pointer-events-none">
+                      <div class="${r.kind === 'family' ? 'w-28 h-32 sm:w-40 sm:h-44 char-bob' : 'w-24 h-24 sm:w-32 sm:h-32 char-bob-delay'}">${SVGS[r.subject]}</div>
+                    </div>
+                  </div>
+                `}
+
+                ${state.phase === 'flash' ? `
+                  <div class="absolute top-3 right-3 z-30 px-3 py-1.5 rounded-full bg-coral text-white font-display font-bold text-base sm:text-lg shadow-lg">
+                    ${isManualFlash ? 'MANUAL' : `⏱ ${state.flashRemaining}s`}
+                  </div>
+                  ${!isManualFlash ? `
+                    <div class="absolute bottom-0 inset-x-0 h-2 bg-black/30 z-30">
+                      <div class="h-full bg-amber-300 transition-all duration-1000 linear" style="width:${pctFlash}%"></div>
+                    </div>
+                  ` : ''}
+                ` : ''}
+
+                <div class="shutter-overlay ${isShutterClosed ? 'shutter-closed' : ''}">
+                  <div class="shutter-blade top"></div>
+                  <div class="shutter-blade bottom"></div>
+                </div>
+                <div class="${isShutterClosed ? 'frost-active' : ''}">
+                  <div class="frost-overlay flex flex-col items-center justify-center p-5 text-center">
+                    <div class="text-5xl mb-2">🫣</div>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-ink">Shutter Closed!</h2>
+                    <p class="font-bold text-amber-900/75 text-sm sm:text-base mt-1">Unscramble the sentence on your iPad.</p>
+                    <div class="mt-4 w-56 max-w-full">
+                      <div class="flex justify-between text-xs font-display font-bold text-emerald-700 mb-1">
+                        <span>Locked In</span>
+                        <span>${stats.locked} / ${stats.joined}</span>
+                      </div>
+                      <div class="h-3 bg-white/90 rounded-full overflow-hidden shadow-inner border border-amber-200">
+                        <div class="h-full bg-emeraldtoy transition-all duration-300" style="width:${pctLocked}%"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                ${state.showFlashBurst ? `<div class="absolute inset-0 bg-white z-40 pointer-events-none flash-burst"></div>` : ''}
+              </div>
+
+              <div class="pt-2.5 pb-0.5 px-2 min-h-[64px] flex items-center justify-center shrink-0">
+                ${state.phase === 'idle' ? `
+                  <div class="font-display font-bold text-amber-800/50 text-base">Tap Flash to take the picture</div>
+                ` : state.phase === 'flash' ? `
+                  <div class="font-display font-bold text-coral text-lg sm:text-2xl animate-pulse">👀 Eyes Up! Memorize the picture!</div>
+                ` : state.phase === 'build' ? `
+                  <div class="font-display font-bold text-ink text-base sm:text-lg">Locked In: ${stats.locked} / ${stats.joined}</div>
+                ` : `
+                  <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <button id="replay-voice-btn" class="toy-btn-sm px-3 py-1.5 rounded-xl bg-amber-200 hover:bg-amber-300 text-ink font-display font-bold text-xs flex items-center gap-1.5 shrink-0 border border-amber-500/40" title="Replay Answer">
+                        <span>🔊 Replay</span>
+                        <span class="px-1.5 py-0.5 rounded bg-white text-[10px] text-amber-900">${state.lastEngineUsed}</span>
+                      </button>
+                      <div class="font-display font-bold text-lg sm:text-2xl text-ink leading-tight truncate">
+                        ${r ? r.displaySentence : ''}
+                      </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-display font-bold text-sm shrink-0">
+                      ${stats.exact} / ${stats.locked} got it!
+                    </span>
+                  </div>
+                `}
+              </div>
+              ${state.elFallbackNote && state.phase === 'reveal' ? `<div class="text-[10px] text-right font-bold text-amber-700 pr-2">${state.elFallbackNote}</div>` : ''}
+            </div>
+          </div>
+
+          <footer class="h-[68px] shrink-0 px-3 sm:px-6 pb-2 flex items-center justify-center gap-3">
+            <button id="btn-primary" class="toy-btn flex-1 max-w-[210px] rounded-2xl bg-coral hover:bg-red-600 text-white font-display font-bold text-base sm:text-xl shadow-md flex items-center justify-center gap-2">
+              <span>📸</span><span>${primaryLabel}</span>
+            </button>
+            <button id="btn-reveal" ${state.phase !== 'build' ? 'disabled' : ''} class="toy-btn flex-1 max-w-[200px] rounded-2xl bg-ambertoy hover:bg-amber-600 disabled:opacity-40 text-white font-display font-bold text-base sm:text-xl shadow-md flex items-center justify-center gap-2">
+              <span>✨</span><span>Reveal</span>
+            </button>
+            <button id="btn-next" class="toy-btn flex-1 max-w-[200px] rounded-2xl bg-emeraldtoy hover:bg-emerald-600 text-white font-display font-bold text-base sm:text-xl shadow-md flex items-center justify-center gap-2">
+              <span>⏭</span><span>Next</span>
+            </button>
+            <div class="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white border-2 border-amber-200 font-display font-bold text-sm text-ink shadow-sm">
+              <span>🔒</span><span>${stats.locked}/${stats.joined}</span>
+            </div>
+          </footer>
+        </section>
+      `;
+    }
+
+    function renderIpadView() {
+      if (!state.localJoined) {
+        return `
+          <div class="flex-1 min-h-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-6 w-full max-w-sm polaroid-shadow border-2 border-amber-200 text-center">
+              <div class="text-5xl mb-2">📷</div>
+              <h2 class="font-display text-2xl font-bold text-ink mb-1">Join Room</h2>
+              <p class="text-xs font-bold text-amber-800/70 mb-5">Enter your Seat # / Name and the 4-letter room code.</p>
+              <div class="space-y-3 text-left">
+                <div>
+                  <label class="block text-xs font-bold text-amber-900 mb-1">Seat # / Name</label>
+                  <input id="join-name" type="text" placeholder="e.g. Seat 12 / Mia" value="${state.localStudentName}" class="w-full px-4 py-3 rounded-2xl border-2 border-amber-200 focus:border-coral outline-none font-bold text-base" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-amber-900 mb-1">Room Code</label>
+                  <input id="join-code" type="text" maxlength="4" value="${state.roomCode}" class="w-full px-4 py-3 rounded-2xl border-2 border-amber-200 focus:border-coral outline-none font-display font-bold text-2xl tracking-[0.2em] uppercase text-center" />
+                </div>
+              </div>
+              <button id="join-submit-btn" class="toy-btn w-full mt-5 rounded-2xl bg-emeraldtoy hover:bg-emerald-600 text-white font-display font-bold text-lg shadow-md">
+                Join Room
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const me = state.students[state.localStudentId] || { name: state.localStudentName, stars: 0 };
+      const r = state.currentRound;
+      const isLocked = state.ipadLockedRound === state.roundIndex;
+
+      let body = '';
+      if (state.phase === 'idle') {
+        body = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center p-6">
+            <div class="text-6xl mb-3">👀</div>
+            <h2 class="font-display text-2xl font-bold text-ink">Eyes Up!</h2>
+            <p class="text-sm font-bold text-amber-800/75 mt-1">Watch the Smartboard.</p>
+          </div>
+        `;
+      } else if (state.phase === 'flash') {
+        body = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center p-6 bg-coral text-white m-3 rounded-3xl shadow-lg animate-pulse">
+            <div class="text-6xl mb-3">📸</div>
+            <h2 class="font-display text-4xl font-bold">EYES UP!</h2>
+            <p class="font-bold text-red-100 mt-2">Look at the Smartboard photo!</p>
+          </div>
+        `;
+      } else if (state.phase === 'build') {
+        if (isLocked) {
+          body = `
+            <div class="flex-1 flex flex-col items-center justify-center text-center p-5">
+              <div class="bg-white rounded-3xl p-6 polaroid-shadow border-2 border-emerald-200 w-full max-w-md">
+                <div class="text-5xl mb-2">🔒</div>
+                <h2 class="font-display text-2xl font-bold text-emerald-700">Locked in!</h2>
+                <p class="text-xs font-bold text-amber-800/70 mt-1 mb-4">Eyes up for the reveal.</p>
+                <div class="bg-amber-50 rounded-2xl p-3 border border-amber-200 font-display font-bold text-lg text-ink">
+                  ${me.submittedText || formatSentenceFromTokens(me.submittedWords)}
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (r) {
+          const needed = r.targetTokens.length;
+          const hasSeparatePeriod = r.periodMode === 'separate';
+
+          const traySlots = Array.from({ length: needed }).map((_, i) => {
+            const bi = state.ipadPlacedIndices[i];
+            const isLastPeriodSlot = hasSeparatePeriod && i === needed - 1;
+            if (bi !== undefined) {
+              const tile = r.tileBank[bi];
+              if (tile.isPeriod) {
+                return `<button data-slot="${i}" class="slot-btn word-tile period-tile rounded-xl bg-amber-300 border-2 border-amber-700 text-ink font-display" title="Tap to remove period">
+                  <span class="period-dot-glyph">.</span>
+                  <span class="period-baseline"></span>
+                </button>`;
+              }
+              return `<button data-slot="${i}" class="slot-btn word-tile px-3.5 py-2.5 rounded-xl bg-amber-200 border-2 border-amber-600/60 text-ink font-display font-bold text-lg">${tile.text}</button>`;
+            }
+            if (isLastPeriodSlot) {
+              return `<div class="min-w-[58px] h-[54px] rounded-xl border-2 border-dashed border-amber-500 bg-amber-100/70 flex flex-col items-center justify-center text-[10px] font-bold text-amber-700"><span>.</span><span class="opacity-70">dot</span></div>`;
+            }
+            return `<div class="min-w-[52px] h-[48px] rounded-xl border-2 border-dashed border-amber-300 bg-amber-50/50 flex items-center justify-center text-xs font-bold text-amber-400">${i + 1}</div>`;
+          }).join('');
+
+          const bankBtns = r.tileBank.map((t, idx) => {
+            const used = state.ipadPlacedIndices.includes(idx);
+            if (t.isPeriod) {
+              return `<button data-bank="${idx}" ${used ? 'disabled' : ''} class="bank-btn tile-pop word-tile period-tile rounded-2xl font-display border-2 ${used ? 'bg-stone-100 border-stone-200 text-stone-300 opacity-35 shadow-none' : 'bg-amber-100 border-amber-600 hover:border-coral text-ink'}" aria-label="Period dot">
+                <span class="period-dot-glyph">.</span>
+                <span class="period-baseline"></span>
+              </button>`;
+            }
+            return `<button data-bank="${idx}" ${used ? 'disabled' : ''} class="bank-btn tile-pop word-tile px-4 py-2.5 min-h-[50px] rounded-2xl font-display font-bold text-lg border-2 ${used ? 'bg-stone-100 border-stone-200 text-stone-300 opacity-35 shadow-none' : 'bg-white border-amber-300 hover:border-coral text-ink'}">${t.text}</button>`;
+          }).join('');
+
+          body = `
+            <div class="flex-1 min-h-0 flex flex-col justify-between gap-3 p-3 overflow-y-auto nice-scroll">
+              <div class="bg-white rounded-3xl p-3.5 border-2 border-amber-200 shadow-sm ${state.wobbleTray ? 'wobble-alert border-coral' : ''}">
+                <div class="text-[11px] font-bold uppercase text-amber-800/60 mb-2 flex justify-between">
+                  <span>Tap words in order${hasSeparatePeriod ? ' (end with .)' : ''}</span><span>${state.ipadPlacedIndices.length} / ${needed}</span>
+                </div>
+                <div class="flex flex-wrap gap-2 min-h-[56px] items-center">${traySlots}</div>
+              </div>
+              <div class="bg-amber-50/80 rounded-3xl p-3.5 border-2 border-amber-100 flex-1 flex flex-wrap items-center justify-center gap-2.5 content-center">
+                ${bankBtns}
+              </div>
+              <div class="flex gap-2.5 shrink-0">
+                <button id="ipad-clear-btn" class="toy-btn px-5 rounded-2xl bg-stone-200 hover:bg-stone-300 text-ink font-display font-bold text-base">Clear</button>
+                <button id="ipad-lock-btn" class="toy-btn flex-1 rounded-2xl ${state.ipadPlacedIndices.length === needed ? 'bg-emeraldtoy hover:bg-emerald-600 text-white shadow-md' : 'bg-stone-300 text-stone-600'} font-display font-bold text-lg">Lock In</button>
+              </div>
+            </div>
+          `;
+        }
+      } else if (state.phase === 'reveal' && r) {
+        const res = state.ipadLastResult;
+        const isCorrect = res && res.isExact;
+
+        let tileFeedbackHtml = '';
+        if (!isCorrect && res && Array.isArray(res.submittedWords) && res.submittedWords.length) {
+          tileFeedbackHtml = `<div class="mt-2.5 flex flex-wrap justify-center gap-1.5">
+            ${res.submittedWords.map((w, i) => {
+              const exactMatch = r.targetTokens[i] === w;
+              const inTarget = r.targetTokens.includes(w);
+              const cls = exactMatch
+                ? 'bg-emerald-100 border-emerald-500 text-emerald-900'
+                : (inTarget ? 'bg-amber-100 border-amber-500 text-amber-900' : 'bg-red-100 border-coral text-red-900');
+              return `<span class="px-2.5 py-1 rounded-lg border-2 font-display font-bold text-sm ${cls}">${w}</span>`;
+            }).join('')}
+          </div>`;
+        }
+
+        body = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center p-4 overflow-y-auto nice-scroll">
+            <div class="rounded-3xl p-6 polaroid-shadow w-full max-w-md border-2 ${isCorrect ? 'bg-emerald-50 border-emerald-400' : 'bg-amber-50 border-amber-300'}">
+              <div class="text-5xl mb-2">${isCorrect ? '🎉' : '💡'}</div>
+              <h2 class="font-display text-3xl font-bold ${isCorrect ? 'text-emerald-700' : 'text-amber-800'}">${isCorrect ? 'You got it! +1 ⭐' : 'Almost!'}</h2>
+              ${!isCorrect && res ? `
+                <div class="mt-2 text-xs font-bold text-stone-600 bg-white rounded-xl p-2 border border-amber-200">
+                  <div>You wrote: <span class="text-coral">${res.submittedText}</span></div>
+                  ${tileFeedbackHtml}
+                </div>
+              ` : ''}
+              <div class="mt-3 font-display font-bold text-lg text-ink bg-white rounded-2xl p-3 border border-amber-200">${r.displaySentence}</div>
+              <div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ink text-amber-50 font-display font-bold text-sm">
+                📢 Read Together!
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <section class="flex-1 min-h-0 flex flex-col bg-[#F6EFE2] rounded-3xl border-4 border-ink shadow-xl overflow-hidden m-2">
+          <div class="px-4 py-2 bg-ink text-amber-50 flex items-center justify-between text-xs font-bold shrink-0">
+            <span class="truncate">👤 ${me.name || 'Student'}</span>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-amber-300 text-ink font-display font-bold">⭐ ${me.stars || 0}</span>
+              <button id="ipad-leave-btn" class="px-2 py-0.5 rounded bg-amber-900 hover:bg-red-600 text-[10px]">Leave</button>
+            </div>
+          </div>
+          ${body}
+        </section>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+      let main = '';
+      if (state.view === 'smartboard') {
+        main = `<main class="flex-1 min-h-0 flex overflow-hidden">${renderSmartboardView()}</main>`;
+      } else if (state.view === 'ipad') {
+        main = `<main class="flex-1 min-h-0 flex overflow-hidden p-1 sm:p-2 justify-center"><div class="w-full max-w-xl h-full flex">${renderIpadView()}</div></main>`;
+      } else {
+        main = `
+          <main class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+            <div class="w-full lg:w-[58%] h-1/2 lg:h-full flex min-h-0">${renderSmartboardView()}</div>
+            <div class="w-full lg:w-[42%] h-1/2 lg:h-full flex min-h-0 border-t-2 lg:border-t-0 lg:border-l-2 border-amber-200 bg-amber-100/35">${renderIpadView()}</div>
+          </main>
+        `;
+      }
+      app.innerHTML = renderTopBar() + main;
+      bindEvents();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.view-switch-btn').forEach(b => {
+        b.onclick = () => {
+          state.view = b.dataset.view;
+          if (state.view === 'split') { state.localJoined = true; ensureLocalJoined(); }
+          render();
+        };
+      });
+
+      const qPill = document.getElementById('toggle-question-pill');
+      if (qPill) qPill.onclick = () => {
+        state.settings.showQuestion = !state.settings.showQuestion;
+        saveSettings();
+        render();
+      };
+
+      const readQBtn = document.getElementById('read-question-btn');
+      if (readQBtn) readQBtn.onclick = () => {
+        if (state.currentRound) speakOnSmartboard(getQuestionData(state.currentRound).spoken);
+      };
+
+      const muteBtn = document.getElementById('mute-btn');
+      if (muteBtn) muteBtn.onclick = () => { state.settings.muted = !state.settings.muted; saveSettings(); render(); };
+      const qrBtn = document.getElementById('open-qr-btn');
+      if (qrBtn) qrBtn.onclick = openQRModal;
+      const setBtn = document.getElementById('open-settings-btn');
+      if (setBtn) setBtn.onclick = () => {
+        renderSettingsBody();
+        document.getElementById('settings-modal').classList.remove('hidden');
+      };
+
+      const btnPrimary = document.getElementById('btn-primary');
+      if (btnPrimary) btnPrimary.onclick = () => {
+        if (state.phase === 'idle') startFlash();
+        else if (state.phase === 'flash') closeShutterToBuild();
+        else if (state.phase === 'build') startFlash(3);
+        else startFlash();
+      };
+      const btnReveal = document.getElementById('btn-reveal');
+      if (btnReveal) btnReveal.onclick = triggerReveal;
+      const btnNext = document.getElementById('btn-next');
+      if (btnNext) btnNext.onclick = nextRound;
+      const replayBtn = document.getElementById('replay-voice-btn');
+      if (replayBtn) replayBtn.onclick = () => { if (state.currentRound) speakOnSmartboard(state.currentRound.displaySentence); };
+
+      const joinBtn = document.getElementById('join-submit-btn');
+      if (joinBtn) joinBtn.onclick = () => {
+        const name = (document.getElementById('join-name')?.value || '').trim() || 'Student';
+        const code = (document.getElementById('join-code')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+        if (code.length === 4) state.roomCode = code;
+        state.localStudentName = name;
+        sessionStorage.setItem('snapshot_shutter_stu_name', name);
+        state.localJoined = true;
+        ensureLocalJoined();
+        render();
+      };
+
+      const leaveBtn = document.getElementById('ipad-leave-btn');
+      if (leaveBtn) leaveBtn.onclick = () => {
+        state.localJoined = false;
+        sessionStorage.removeItem('snapshot_shutter_stu_name');
+        render();
+      };
+
+      document.querySelectorAll('.bank-btn').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.bank);
+          if (state.phase !== 'build' || state.ipadLockedRound === state.roundIndex) return;
+          if (!state.ipadPlacedIndices.includes(idx) && state.ipadPlacedIndices.length < state.currentRound.targetTokens.length) {
+            state.ipadPlacedIndices.push(idx);
+            playSFX('pop');
+            render();
+          }
+        };
+      });
+      document.querySelectorAll('.slot-btn').forEach(btn => {
+        btn.onclick = () => {
+          const s = Number(btn.dataset.slot);
+          if (state.phase !== 'build' || state.ipadLockedRound === state.roundIndex) return;
+          state.ipadPlacedIndices.splice(s, 1);
+          playSFX('pop');
+          render();
+        };
+      });
+      const clearBtn = document.getElementById('ipad-clear-btn');
+      if (clearBtn) clearBtn.onclick = () => { state.ipadPlacedIndices = []; playSFX('pop'); render(); };
+      const lockBtn = document.getElementById('ipad-lock-btn');
+      if (lockBtn) lockBtn.onclick = () => {
+        const needed = state.currentRound.targetTokens.length;
+        if (state.ipadPlacedIndices.length !== needed) {
+          state.wobbleTray = true;
+          showToast(state.currentRound.periodMode === 'separate'
+            ? "Tap the period '.' and fill all boxes!"
+            : 'Fill all boxes before locking in!');
+          render();
+          setTimeout(() => { state.wobbleTray = false; }, 420);
+          return;
+        }
+        const words = state.ipadPlacedIndices.map(i => state.currentRound.tileBank[i].text);
+        state.ipadLockedRound = state.roundIndex;
+        const me = state.students[state.localStudentId] || { name: state.localStudentName, stars: 0 };
+        publishStudent(state.localStudentId, {
+          ...me,
+          submittedRound: state.roundIndex,
+          submittedWords: words,
+          submittedText: formatSentenceFromTokens(words)
+        });
+        playSFX('lock');
+        render();
+      };
+    }
+
+    /* =========================================================================
+     * 7. QR MODAL & 3-TAB SETTINGS MODAL (Game | Voice (TTS) | Sync & Room)
+     * ========================================================================= */
+    function openQRModal() {
+      const base = window.location.href.split('?')[0];
+      const joinUrl = `${base}?mode=student&room=${state.roomCode}`;
+      document.getElementById('qr-room-code').textContent = state.roomCode;
+      document.getElementById('qr-link-preview').textContent = joinUrl;
+      document.getElementById('qr-container').innerHTML = renderInlineQRSvg(joinUrl);
+      document.getElementById('qr-copy-toast').textContent = '';
+      document.getElementById('qr-hint').classList.toggle('hidden', !base.startsWith('file:'));
+      document.getElementById('qr-modal').classList.remove('hidden');
+
+      document.getElementById('qr-copy-btn').onclick = () => {
+        const t = document.createElement('textarea');
+        t.value = joinUrl; document.body.appendChild(t); t.select();
+        document.execCommand('copy'); document.body.removeChild(t);
+        document.getElementById('qr-copy-toast').textContent = 'Join link copied!';
+      };
+    }
+    document.getElementById('qr-close-btn').onclick = () => document.getElementById('qr-modal').classList.add('hidden');
+    document.getElementById('settings-close-btn').onclick = () => document.getElementById('settings-modal').classList.add('hidden');
+    document.getElementById('settings-done-btn').onclick = () => document.getElementById('settings-modal').classList.add('hidden');
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('qr-modal').classList.add('hidden');
+        document.getElementById('settings-modal').classList.add('hidden');
+      }
+    });
+
+    document.querySelectorAll('.settings-tab-btn').forEach(btn => {
+      btn.onclick = () => { state.activeSettingsTab = btn.dataset.tab; renderSettingsBody(); };
+    });
+
+    function renderSettingsBody() {
+      document.querySelectorAll('.settings-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeSettingsTab;
+        btn.className = `settings-tab-btn px-4 py-2.5 rounded-t-xl font-display font-bold text-sm border-b-2 transition ${active ? 'bg-white border-coral text-coral' : 'border-transparent text-amber-900/60 hover:text-ink'}`;
+      });
+
+      const body = document.getElementById('settings-body');
+      const s = state.settings;
+      const t = state.tts;
+
+      if (state.activeSettingsTab === 'game') {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <!-- NEW: Answer Tiles: Capitalization & Punctuation -->
+            <div class="bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-200 space-y-3">
+              <div class="font-display font-bold text-ink text-base">✍️ Answer Tiles: Capitalization &amp; Punctuation</div>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <label class="flex items-center gap-2 font-bold text-xs text-ink cursor-pointer">
+                  <input id="opt-cap-first" type="checkbox" ${s.capitalizeFirst ? 'checked' : ''} class="w-4 h-4 accent-emeraldtoy" />
+                  Capitalize first word (e.g. "The", "My")
+                </label>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-emerald-900">Period (.)</span>
+                  <select id="opt-period-mode" class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-bold">
+                    <option value="separate" ${s.periodMode === 'separate' ? 'selected' : ''}>Separate "." tile (default)</option>
+                    <option value="attached" ${s.periodMode === 'attached' ? 'selected' : ''}>Attached to last word</option>
+                    <option value="off" ${s.periodMode === 'off' ? 'selected' : ''}>Off (no punctuation)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question Above Photo Control Group -->
+            <div class="bg-amber-50 rounded-2xl p-4 border-2 border-amber-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="font-display font-bold text-ink text-base">❓ Question Above Photo</div>
+                <label class="flex items-center gap-2 font-bold text-xs text-ink cursor-pointer">
+                  <input id="q-show-check" type="checkbox" ${s.showQuestion ? 'checked' : ''} class="w-4 h-4 accent-coral" />
+                  Show question
+                </label>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-amber-900 mb-1">Question Phrasing</label>
+                  <select id="q-phrasing-select" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold">
+                    <option value="full" ${s.questionPhrasing === 'full' ? 'selected' : ''}>Full (Where is the cat? / my father?)</option>
+                    <option value="contracted" ${s.questionPhrasing === 'contracted' ? 'selected' : ''}>Contracted (Where's the cat?)</option>
+                    <option value="blank" ${s.questionPhrasing === 'blank' ? 'selected' : ''}>Blank hint (Where is the ______?)</option>
+                    <option value="generic" ${s.questionPhrasing === 'generic' ? 'selected' : ''}>Generic (Where is the person / pet?)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-amber-900 mb-1">Visibility Timing</label>
+                  <select id="q-timing-select" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold">
+                    <option value="always" ${s.questionTiming === 'always' ? 'selected' : ''}>Always visible (Ready, Flash, Build &amp; Reveal)</option>
+                    <option value="hide_build" ${s.questionTiming === 'hide_build' ? 'selected' : ''}>Hide during Build (Ready, Flash &amp; Reveal)</option>
+                    <option value="flash_reveal" ${s.questionTiming === 'flash_reveal' ? 'selected' : ''}>Flash &amp; Reveal only</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-4 pt-1">
+                <label class="flex items-center gap-2 font-bold text-xs text-ink cursor-pointer">
+                  <input id="q-highlight-check" type="checkbox" ${s.highlightSubject ? 'checked' : ''} class="w-4 h-4 accent-ambertoy" />
+                  Highlight subject word
+                </label>
+                <label class="flex items-center gap-2 font-bold text-xs text-ink cursor-pointer">
+                  <input id="q-autoread-check" type="checkbox" ${s.autoReadQuestion ? 'checked' : ''} class="w-4 h-4 accent-emeraldtoy" />
+                  Auto-read question on new round
+                </label>
+              </div>
+            </div>
+
+            <!-- Sentence Pattern -->
+            <div class="bg-cream rounded-2xl p-4 border border-amber-200/80 space-y-2">
+              <div class="font-display font-bold text-ink">Sentence Pattern</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button data-pat="the_all" class="set-pat-btn py-2 px-3 rounded-xl font-bold text-xs border ${s.sentencePattern === 'the_all' ? 'bg-ink text-white border-ink' : 'bg-white border-amber-200 text-ink'}">The [subject] is in the [room].</button>
+                <button data-pat="my_family" class="set-pat-btn py-2 px-3 rounded-xl font-bold text-xs border ${s.sentencePattern === 'my_family' ? 'bg-ink text-white border-ink' : 'bg-white border-amber-200 text-ink'}">My [family] / The [pet] is in the [room].</button>
+              </div>
+            </div>
+
+            <!-- Flash Duration -->
+            <div class="bg-cream rounded-2xl p-4 border border-amber-200/80">
+              <div class="font-display font-bold text-ink mb-2">Flash Duration</div>
+              <div class="grid grid-cols-4 gap-2">
+                ${[
+                  { v: 0, label: 'Manual' },
+                  { v: 3, label: '3s' },
+                  { v: 5, label: '5s' },
+                  { v: 8, label: '8s' }
+                ].map(d => `<button data-dur="${d.v}" class="set-dur-btn py-2 rounded-xl font-bold text-xs border ${Number(s.flashDuration) === d.v ? 'bg-coral text-white border-coral' : 'bg-white border-amber-200 text-ink'}">${d.label}</button>`).join('')}
+              </div>
+            </div>
+
+            <!-- Categories & Tiles -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-cream rounded-2xl p-4 border border-amber-200/80 space-y-2">
+                <div class="font-display font-bold text-ink">Categories</div>
+                <div class="flex flex-wrap gap-3 text-xs font-bold">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input id="cat-fam" type="checkbox" ${s.includeFamily ? 'checked' : ''} class="w-4 h-4 accent-emeraldtoy" /> Family</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input id="cat-pet" type="checkbox" ${s.includePets ? 'checked' : ''} class="w-4 h-4 accent-emeraldtoy" /> Pets</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked disabled class="w-4 h-4 accent-emeraldtoy opacity-70" /> Rooms</label>
+                </div>
+              </div>
+              <div class="bg-cream rounded-2xl p-4 border border-amber-200/80 space-y-2">
+                <div class="font-display font-bold text-ink">Word Tiles</div>
+                <div class="flex flex-wrap gap-3 text-xs font-bold">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input id="opt-decoy" type="checkbox" ${s.addDecoy ? 'checked' : ''} class="w-4 h-4 accent-coral" /> +1 Decoy word</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input id="opt-autoread-ans" type="checkbox" ${s.autoReadAnswer ? 'checked' : ''} class="w-4 h-4 accent-emeraldtoy" /> Auto-read answer</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <button id="set-new-bag" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-ink font-bold text-xs">New Shuffle Bag</button>
+              <button id="set-reset-scores" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-coral font-bold text-xs">Reset Class Scores</button>
+            </div>
+          </div>
+        `;
+
+        const rebuildCurrentRound = () => {
+          state.currentRound = buildRoundObject();
+          state.ipadPlacedIndices = [];
+          publishRoomState();
+          render();
+        };
+
+        body.querySelector('#opt-cap-first').onchange = (e) => { s.capitalizeFirst = e.target.checked; saveSettings(); rebuildCurrentRound(); };
+        body.querySelector('#opt-period-mode').onchange = (e) => { s.periodMode = e.target.value; saveSettings(); rebuildCurrentRound(); };
+        body.querySelector('#q-show-check').onchange = (e) => { s.showQuestion = e.target.checked; saveSettings(); render(); };
+        body.querySelector('#q-phrasing-select').onchange = (e) => { s.questionPhrasing = e.target.value; saveSettings(); render(); };
+        body.querySelector('#q-timing-select').onchange = (e) => { s.questionTiming = e.target.value; saveSettings(); render(); };
+        body.querySelector('#q-highlight-check').onchange = (e) => { s.highlightSubject = e.target.checked; saveSettings(); render(); };
+        body.querySelector('#q-autoread-check').onchange = (e) => { s.autoReadQuestion = e.target.checked; saveSettings(); };
+        body.querySelectorAll('.set-pat-btn').forEach(b => b.onclick = () => { s.sentencePattern = b.dataset.pat; saveSettings(); rebuildCurrentRound(); renderSettingsBody(); });
+        body.querySelectorAll('.set-dur-btn').forEach(b => b.onclick = () => { s.flashDuration = Number(b.dataset.dur); saveSettings(); renderSettingsBody(); });
+        body.querySelector('#cat-fam').onchange = (e) => { s.includeFamily = e.target.checked; if (!s.includeFamily && !s.includePets) s.includePets = true; saveSettings(); renderSettingsBody(); };
+        body.querySelector('#cat-pet').onchange = (e) => { s.includePets = e.target.checked; if (!s.includeFamily && !s.includePets) s.includeFamily = true; saveSettings(); renderSettingsBody(); };
+        body.querySelector('#opt-decoy').onchange = (e) => { s.addDecoy = e.target.checked; saveSettings(); rebuildCurrentRound(); };
+        body.querySelector('#opt-autoread-ans').onchange = (e) => { s.autoReadAnswer = e.target.checked; saveSettings(); };
+        body.querySelector('#set-new-bag').onclick = () => { state.shuffleBags = { family: [], pet: [], room: [], kind: [] }; showToast('Shuffle bag reset!'); };
+        body.querySelector('#set-reset-scores').onclick = () => {
+          Object.keys(state.students).forEach(id => { state.students[id].stars = 0; publishStudent(id, state.students[id]); });
+          showToast('Class scores reset!'); render();
+        };
+      } else if (state.activeSettingsTab === 'voice') {
+        const elKey = localStorage.getItem(EL_STORAGE_KEY) || '';
+        const browserOpts = availableBrowserVoices.map(v => `<option value="${v.name}" ${t.browserVoiceName === v.name ? 'selected' : ''}>${v.name} (${v.lang})</option>`).join('');
+        const elOpts = state.elVoices.map(v => {
+          const meta = [v.accent, v.gender].filter(Boolean).join(', ');
+          return `<option value="${v.voice_id}" ${t.elVoiceId === v.voice_id ? 'selected' : ''}>${v.name}${meta ? ` — ${meta}` : ''}</option>`;
+        }).join('');
+
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-cream rounded-2xl p-4 border border-amber-200/80">
+              <div class="font-display font-bold text-ink mb-2">TTS Engine (Smartboard Speakers Only)</div>
+              <div class="flex gap-2">
+                <button id="eng-browser-btn" class="flex-1 py-2.5 rounded-xl font-bold text-xs border ${t.engine === 'browser' ? 'bg-ink text-white border-ink' : 'bg-white border-amber-200 text-ink'}">Browser Built-in TTS</button>
+                <button id="eng-el-btn" class="flex-1 py-2.5 rounded-xl font-bold text-xs border ${t.engine === 'elevenlabs' ? 'bg-coral text-white border-coral' : 'bg-white border-amber-200 text-ink'}">ElevenLabs API</button>
+              </div>
+              <div class="mt-2.5 flex justify-end">
+                <button id="tts-test-btn" class="px-3.5 py-1.5 rounded-xl bg-amber-200 hover:bg-amber-300 text-ink font-display font-bold text-xs">🔊 Test Voice</button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border-2 ${t.engine === 'elevenlabs' ? 'border-coral/40' : 'border-amber-100'} space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="font-display font-bold text-ink">ElevenLabs API Configuration</div>
+                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-[10px] font-bold text-amber-900">Cached clips: ${elAudioCache.size}</span>
+              </div>
+              <div class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                🔒 Stored only in this Smartboard browser (localStorage). Never written to Firebase or sent to student iPads.
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-amber-900 mb-1">API Key</label>
+                <div class="flex gap-2">
+                  <input id="el-key-input" type="${state.elShowKey ? 'text' : 'password'}" value="${elKey}" placeholder="sk_..." class="flex-1 px-3 py-2 rounded-xl border border-amber-200 font-mono text-xs" />
+                  <button id="el-toggle-key" class="px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-xs font-bold">${state.elShowKey ? 'Hide' : 'Show'}</button>
+                  <button id="el-clear-key" class="px-3 rounded-xl bg-red-50 hover:bg-red-100 text-coral text-xs font-bold">Clear</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="el-load-voices-btn" class="px-4 py-2 rounded-xl bg-ink hover:bg-amber-950 text-white font-display font-bold text-xs">Load Voices</button>
+                <span class="text-xs font-bold text-amber-900/80 break-words">${state.elStatus}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-amber-900 mb-1">Voice Dropdown</label>
+                  <select id="el-voice-select" class="w-full px-3 py-2 rounded-xl border border-amber-200 text-xs font-bold bg-white">
+                    <option value="">-- Load voices or enter ID --</option>
+                    ${elOpts}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-amber-900 mb-1">Manual Voice ID Override</label>
+                  <input id="el-manual-voice" type="text" value="${t.elManualVoiceId}" placeholder="Optional voice_id" class="w-full px-3 py-2 rounded-xl border border-amber-200 text-xs font-mono" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-amber-900 mb-1">Model</label>
+                  <select id="el-model-select" class="w-full px-3 py-2 rounded-xl border border-amber-200 text-xs font-bold bg-white">
+                    <option value="eleven_flash_v2_5" ${t.elModelId === 'eleven_flash_v2_5' ? 'selected' : ''}>Flash v2.5 — fast, 0.5 credits/char</option>
+                    <option value="eleven_multilingual_v2" ${t.elModelId === 'eleven_multilingual_v2' ? 'selected' : ''}>Multilingual v2 — 1 credit/char</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-amber-900 mb-1">Custom Model ID Override</label>
+                  <input id="el-custom-model" type="text" value="${t.elCustomModelId}" placeholder="Optional model_id" class="w-full px-3 py-2 rounded-xl border border-amber-200 text-xs font-mono" />
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <button id="el-clear-cache-btn" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-ink text-xs font-bold">Clear Cache</button>
+              </div>
+            </div>
+
+            <div class="bg-cream rounded-2xl p-4 border border-amber-200/80 space-y-2.5">
+              <div class="font-display font-bold text-ink">Browser Fallback Voice</div>
+              <select id="browser-voice-select" class="w-full px-3 py-2 rounded-xl border border-amber-200 text-xs font-bold bg-white">
+                <option value="">Default System Voice</option>
+                ${browserOpts}
+              </select>
+              <div class="flex items-center justify-between text-xs font-bold text-ink">
+                <span>Speech Rate: ${Number(t.browserRate).toFixed(2)}×</span>
+                <input id="browser-rate-range" type="range" min="0.6" max="1.2" step="0.05" value="${t.browserRate}" class="w-36 accent-emeraldtoy" />
+              </div>
+            </div>
+          </div>
+        `;
+
+        body.querySelector('#eng-browser-btn').onclick = () => { t.engine = 'browser'; saveTtsSettings(); renderSettingsBody(); };
+        body.querySelector('#eng-el-btn').onclick = () => { t.engine = 'elevenlabs'; saveTtsSettings(); renderSettingsBody(); };
+        body.querySelector('#tts-test-btn').onclick = () => {
+          const r = state.currentRound;
+          const sample = r ? `${getQuestionData(r).spoken} ${r.displaySentence}` : 'Where is the cat? The cat is in the kitchen.';
+          speakOnSmartboard(sample);
+        };
+        body.querySelector('#el-key-input').oninput = (e) => { localStorage.setItem(EL_STORAGE_KEY, sanitizeApiKey(e.target.value)); };
+        body.querySelector('#el-toggle-key').onclick = () => { state.elShowKey = !state.elShowKey; renderSettingsBody(); };
+        body.querySelector('#el-clear-key').onclick = () => { localStorage.removeItem(EL_STORAGE_KEY); state.elStatus = 'Key cleared.'; renderSettingsBody(); };
+        body.querySelector('#el-load-voices-btn').onclick = loadElevenLabsVoices;
+        body.querySelector('#el-voice-select').onchange = (e) => { t.elVoiceId = e.target.value; saveTtsSettings(); };
+        body.querySelector('#el-manual-voice').oninput = (e) => { t.elManualVoiceId = e.target.value.trim(); saveTtsSettings(); };
+        body.querySelector('#el-model-select').onchange = (e) => { t.elModelId = e.target.value; saveTtsSettings(); };
+        body.querySelector('#el-custom-model').oninput = (e) => { t.elCustomModelId = e.target.value.trim(); saveTtsSettings(); };
+        body.querySelector('#el-clear-cache-btn').onclick = clearElAudioCache;
+        body.querySelector('#browser-voice-select').onchange = (e) => { t.browserVoiceName = e.target.value; saveTtsSettings(); };
+        body.querySelector('#browser-rate-range').oninput = (e) => { t.browserRate = Number(e.target.value); saveTtsSettings(); renderSettingsBody(); };
+      } else {
+        const roster = Object.entries(state.students).map(([id, stu]) => `
+          <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-amber-200 text-xs font-bold">
+            <span class="truncate">${stu.name}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-amber-700">⭐ ${stu.stars || 0}</span>
+              <span class="px-2 py-0.5 rounded-full ${stu.submittedRound === state.roundIndex ? 'bg-emerald-100 text-emerald-700' : 'bg-stone-100 text-stone-400'}">${stu.submittedRound === state.roundIndex ? 'Locked' : 'Waiting'}</span>
+              <button data-kick="${id}" class="kick-btn px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-coral">Kick</button>
+            </div>
+          </div>
+        `).join('');
+
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-cream rounded-2xl p-4 border border-amber-200/80 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-amber-800/70 uppercase">Room Code</div>
+                <div class="font-display text-3xl font-bold tracking-widest text-ink">${state.roomCode}</div>
+              </div>
+              <button id="sync-regen-btn" class="px-4 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-ink font-display font-bold text-xs">Regenerate Code</button>
+            </div>
+            <div class="bg-cream rounded-2xl p-4 border border-amber-200/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-ink">Optional Firebase Realtime Database</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${state.fbConnected ? 'bg-emerald-100 text-emerald-700' : 'bg-stone-200 text-stone-600'}">${state.fbConnected ? 'Firebase Live' : 'Local Sync'}</span>
+              </div>
+              <input id="fb-url-input" type="text" value="${state.fbUrl}" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full px-3 py-2 rounded-xl border border-amber-200 text-xs font-mono bg-white" />
+              <div class="flex gap-2">
+                <button id="fb-connect-btn" class="px-4 py-2 rounded-xl bg-emeraldtoy text-white font-display font-bold text-xs">Connect</button>
+                ${state.fbConnected ? `<button id="fb-disconnect-btn" class="px-4 py-2 rounded-xl bg-stone-200 text-ink font-display font-bold text-xs">Disconnect</button>` : ''}
+              </div>
+            </div>
+            <div class="bg-cream rounded-2xl p-4 border border-amber-200/80">
+              <div class="font-display font-bold text-ink mb-2">Connected Students (${Object.keys(state.students).length})</div>
+              <div class="space-y-1.5 max-h-40 overflow-y-auto nice-scroll">${roster || '<div class="text-xs text-amber-800/60">No students joined yet.</div>'}</div>
+            </div>
+          </div>
+        `;
+
+        body.querySelector('#sync-regen-btn').onclick = () => {
+          state.roomCode = randomRoomCode();
+          state.roundIndex = 1;
+          state.phase = 'idle';
+          state.currentRound = buildRoundObject();
+          publishRoomState();
+          renderSettingsBody();
+          render();
+        };
+        body.querySelector('#fb-connect-btn').onclick = () => connectFirebase(body.querySelector('#fb-url-input').value);
+        const disc = body.querySelector('#fb-disconnect-btn');
+        if (disc) disc.onclick = disconnectFirebase;
+        body.querySelectorAll('.kick-btn').forEach(b => {
+          b.onclick = () => {
+            const id = b.dataset.kick;
+            delete state.students[id];
+            try { if (bus) bus.postMessage({ type: 'STUDENT_KICK', roomCode: state.roomCode, id }); } catch (e) {}
+            renderSettingsBody();
+            render();
+          };
+        });
+      }
+    }
+
+    // Boot
+    state.currentRound = buildRoundObject();
+    if (state.localJoined) ensureLocalJoined();
+    render();
+  </script>
+</body>
+</html>
